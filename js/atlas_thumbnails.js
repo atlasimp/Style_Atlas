@@ -1,10 +1,12 @@
 // Atlas thumbnails - shows thumbnails/<ID>.jpg when hovering an entry of an Atlas dropdown.
 // Works for 🎨 Style Atlas, 🧑 Character Atlas and 🏞️ Setting Atlas.
-// Drop small images named after the row ID (e.g. ST0025.jpg, KC120.png, LOC0042.webp)
-// into the thumbnails/ folder: no restart needed (the list refreshes every few seconds).
+// Drop small images named after the row ID (e.g. ST0025.jpg, KC120.png, LOC0042.webp) or after the row
+// name (e.g. "Hair Flip.jpg") into the thumbnails/ folder: no restart needed (the list refreshes every few seconds).
+// Also adds a 🔎 search box to long Atlas dropdowns when ComfyUI does not provide one.
 import { app } from "../../scripts/app.js";
 
-const CLASSES = ["StyleAtlasNode", "CharacterAtlas", "SettingAtlas"];
+const CLASSES = ["StyleAtlasNode", "CharacterAtlas", "SettingAtlas", "AtlasPreset"];
+const SEARCH_MIN = 12;               // add a search box to dropdowns longer than this
 const SHOW_ID_WHEN_MISSING = true;   // small ID badge when no image exists yet (handy to name files)
 const SIZE = 192;                    // preview size in px
 
@@ -83,13 +85,45 @@ function widgetMapFor(node, texts) {
     return best;
 }
 
+// ---------------------------------------------------------------- 🔎 search box
+// ComfyUI already adds a filter box to long menus in most versions: we only add ours when none exists.
+function addSearch(menu, entries) {
+    if (entries.length < SEARCH_MIN || menu.__atlasSearch) return;
+    if (menu.querySelector("input") || document.querySelector(".comfy-context-menu-filter")) return;
+    menu.__atlasSearch = true;
+    const box = document.createElement("input");
+    box.placeholder = "🔎 type to search…";
+    Object.assign(box.style, { width: "calc(100% - 12px)", margin: "4px 6px", padding: "3px 6px", boxSizing: "border-box",
+                               background: "#111", color: "#ddd", border: "1px solid #555", borderRadius: "4px", font: "12px sans-serif" });
+    menu.insertBefore(box, menu.firstChild);
+    const apply = () => {
+        const words = box.value.toLowerCase().split(/\s+/).filter(Boolean);
+        let first = null;
+        for (const e of entries) {
+            const txt = (e.textContent || "").toLowerCase();
+            const ok = words.every((w) => txt.includes(w));
+            e.style.display = ok ? "" : "none";
+            if (ok && !first) first = e;
+        }
+        return first;
+    };
+    box.addEventListener("input", apply);
+    box.addEventListener("keydown", (ev) => {
+        ev.stopPropagation();
+        if (ev.key === "Enter") { const f = apply(); if (f) f.click(); }
+        if (ev.key === "Escape") menu.remove?.();
+    });
+    setTimeout(() => box.focus(), 0);
+}
+
 async function onMenu(menu) {
     const cur = app.canvas?.current_node;
     const node = cur ? cur : lastNode;
     if (!node || !CLASSES.includes(node.comfyClass)) return;
-    await refreshData();
     const entries = [...menu.querySelectorAll(".litemenu-entry")];
     if (!entries.length) return;
+    try { addSearch(menu, entries); } catch (e) { console.warn("[Atlas] search box failed", e); }
+    await refreshData();
     const texts = entries.slice(0, 40).map((e) => strip(e.textContent));
     const map = widgetMapFor(node, texts);
     if (!map) return;

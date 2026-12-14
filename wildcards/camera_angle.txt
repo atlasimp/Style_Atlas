@@ -1,0 +1,12 @@
+# template: seen from __camera_angle__
+eye level
+a low angle
+a high angle
+directly above
+a worm's-eye view
+three-quarter view
+the side
+behind
+over the shoulder
+a Dutch angle
+a bird's-eye view

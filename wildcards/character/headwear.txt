@@ -1,0 +1,32 @@
+# template: wearing __headwear__
+a baseball cap
+a beanie
+a beret
+a fedora
+a bucket hat
+a sun hat
+a straw hat
+a cowboy hat
+a top hat
+a bowler hat
+a newsboy cap
+a cloche hat
+a turban
+a headscarf
+a hijab
+a bandana
+a headband
+a flower crown
+a tiara
+a crown
+a veil
+a hood
+a helmet
+a visor
+cat-ear headphones
+a witch hat
+a pirate tricorn
+a samurai kabuto
+a nurse cap
+a chef's toque
+a graduation cap

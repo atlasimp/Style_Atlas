@@ -1,0 +1,35 @@
+# template: wearing __jacket__
+a leather biker jacket
+a denim jacket
+a bomber jacket
+a varsity jacket
+a puffer jacket
+a trench coat
+a peacoat
+a camel overcoat
+a long wool coat
+a tailored blazer
+an oversized blazer
+a cropped blazer
+a tuxedo jacket
+a parka
+a windbreaker
+a rain jacket
+a shearling coat
+a faux fur coat
+a cape
+a poncho
+a kimono jacket
+a haori
+a military jacket
+a field jacket
+a racing jacket
+a techwear shell
+a cyberpunk jacket with glowing seams
+a sequin jacket
+a tweed jacket
+a Nehru jacket
+a hooded cloak
+a duster coat
+a lab coat
+a chef's jacket

@@ -1,0 +1,21 @@
+# template: shot on __camera__
+a 35mm film camera
+a medium-format camera
+a large-format camera
+a full-frame mirrorless camera
+an iPhone
+a disposable camera
+a Polaroid camera
+a vintage rangefinder
+a cinema camera
+a GoPro
+a drone
+a toy camera
+a pinhole camera
+a webcam
+a CCTV camera
+a 2000s digicam
+a camcorder
+a thermal camera
+an infrared camera
+a microscope

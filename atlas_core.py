@@ -28,6 +28,18 @@ SEED_MAX = 0xFFFFFFFFFFFFFFFF
 
 # node class -> widget name -> {label: ID}   (filled by each node module)
 THUMB_MAP = {}
+# ID -> file-safe display name (thumbnails can be named after the ID *or* the name)
+ID_NAMES = {}
+_BAD_CHARS = re.compile(r'[<>:"/\\|?*\x00-\x1f]')
+
+
+def safe_name(name):
+    """'Hair Flip' -> 'Hair Flip'; 'A: B/C' -> 'A B C'. Used for thumbnails named after a row."""
+    n = clean(name).replace("★", "").replace("\u2605", "")
+    n = n.split(SEP)[-1] if SEP in n else n
+    n = _BAD_CHARS.sub(" ", n)
+    n = re.sub(r"\s+", " ", n).strip(" .")
+    return n[:120]
 
 
 def clean(value):
@@ -129,6 +141,13 @@ class Options:
         if randomizable and keys:
             out.append(RANDOM)
         seen = set()
+        counts = {}
+        if group_random:                      # count children of every prefix once (was quadratic)
+            for k in keys:
+                parts = k.split(SEP)
+                for depth in range(1, len(parts)):
+                    pre = SEP.join(parts[:depth])
+                    counts[pre] = counts.get(pre, 0) + 1
         for k in keys:
             if group_random:
                 parts = k.split(SEP)
@@ -137,10 +156,15 @@ class Options:
                     if prefix in seen:
                         continue
                     seen.add(prefix)
-                    if sum(1 for x in keys if x.startswith(prefix + SEP)) > 1:
+                    if counts.get(prefix, 0) > 1:
                         out.append(f"{prefix}{SEP}{RANDOM}")
             out.append(k)
         self.values = out
+
+    def id_index(self):
+        if getattr(self, "_idx", None) is None:
+            self._idx = {str(r.get("ID", "")).upper(): k for k, r in self.map.items() if r.get("ID")}
+        return self._idx
 
     def ids(self):
         return {k: r.get("ID", "") for k, r in self.map.items() if r.get("ID")}
@@ -150,6 +174,8 @@ class Options:
         v = clean(value)
         if not v or v in (NONE, BYPASS):
             return None, None
+        if v not in self.map and v.upper() in self.id_index():   # IDs work everywhere (presets, wiring)
+            v = self.id_index()[v.upper()]
         if RANDOM in v:
             keys = list(self.map.keys())
             if v not in (RANDOM, RANDOM_ALL):
@@ -309,13 +335,21 @@ def wildcard_names():
 # ---------------------------------------------------------------- thumbnails
 def register_thumbs(node_class, mapping):
     THUMB_MAP[node_class] = mapping
+    for labels in mapping.values():
+        for label, tid in labels.items():
+            if tid:
+                ID_NAMES.setdefault(str(tid).upper(), safe_name(label))
 
 
 def thumb_file(tid):
+    """thumbnails/<ID>.jpg first, then thumbnails/<Name>.jpg (files named after the row)."""
     if not re.fullmatch(r"[A-Za-z]{1,4}\d{1,6}", tid or ""):
         return None
-    for ext in THUMB_EXT:
-        for name in (tid, tid.upper(), tid.lower()):
+    names = [tid, tid.upper(), tid.lower()]
+    if ID_NAMES.get(tid.upper()):
+        names += [ID_NAMES[tid.upper()], f"{ID_NAMES[tid.upper()]} {tid.upper()}"]
+    for name in names:
+        for ext in THUMB_EXT:
             p = os.path.join(THUMB_DIR, name + ext)
             if os.path.isfile(p):
                 return p
@@ -323,11 +357,130 @@ def thumb_file(tid):
 
 
 def thumb_list():
+    """IDs that have a thumbnail, whether the file is named after the ID or after the row name."""
     try:
-        return sorted({os.path.splitext(f)[0].upper() for f in os.listdir(THUMB_DIR)
-                       if f.lower().endswith(THUMB_EXT)})
+        stems = {os.path.splitext(f)[0] for f in os.listdir(THUMB_DIR) if f.lower().endswith(THUMB_EXT)}
     except OSError:
         return []
+    upper = {s_.upper() for s_ in stems}
+    lower_names = {s_.lower() for s_ in stems}
+    out = {s_ for s_ in upper if re.fullmatch(r"[A-Z]{1,4}\d{1,6}", s_)}
+    out |= {tid for tid, n in ID_NAMES.items() if n.lower() in lower_names or f"{n} {tid}".lower() in lower_names}
+    return sorted(out)
+
+
+# ---------------------------------------------------------------- memo per library file
+_memo = {}
+
+
+def memo_library(name, builder):
+    """Rebuild the parsed library only when the xlsx changed (Options are expensive on big sheets)."""
+    key = (name, builder.__module__)
+    stamp = library_mtime(name)
+    hit = _memo.get(key)
+    if hit and hit[0] == stamp:
+        return hit[1]
+    value = builder()
+    _memo[key] = (stamp, value)
+    return value
+
+
+# ---------------------------------------------------------------- presets (🧭 Atlas Preset)
+PRESET_TYPE = "ATLAS_PRESET"
+OVERRIDES = ["Preset wins", "Only fill empty settings"]
+
+
+def parse_spec(text):
+    """'source=Custom; pose=PS0012' -> {'source': 'Custom', 'pose': 'PS0012'}"""
+    out = {}
+    for part in str(text or "").replace("\n", ";").split(";"):
+        if "=" in part:
+            k, v = part.split("=", 1)
+            if k.strip():
+                out[k.strip()] = v.strip()
+    return out
+
+
+def _empty(v):
+    v = clean(v)
+    return v in ("", NONE, BYPASS, "Default")
+
+
+def apply_preset(kw, preset, part, switch_key):
+    """Merge one part of an ATLAS_PRESET into the node kwargs.
+
+    switch_key is the node's main selector (source / mode). 'Preset wins' overwrites every key the
+    preset defines; 'Only fill empty settings' keeps whatever the user already chose.
+    Returns (kwargs, info lines)."""
+    if not preset or not isinstance(preset, dict):
+        return kw, []
+    spec = dict(preset.get(part) or {})
+    if not spec:
+        return kw, []
+    wins = preset.get("override", OVERRIDES[0]) == OVERRIDES[0]
+    out, used = dict(kw), []
+    node_off = _empty(kw.get(switch_key))
+    for k, v in spec.items():
+        if wins or node_off or _empty(kw.get(k)):
+            out[k] = v
+            used.append(k)
+    tag = preset.get("id", "") or preset.get("name", "preset")
+    return out, [f"← {tag}: {', '.join(used)}"] if used else []
+
+
+# ---------------------------------------------------------------- negatives
+NEG_BASE = "low quality, blurry, jpeg artifacts, watermark, signature, text"
+NEG_BY_CATEGORY = [  # (keywords in category / subcategory / name, negative)
+    (("photograph", "photo"), "illustration, painting, drawing, cartoon, anime, 3d render, cgi, plastic skin"),
+    (("anime", "manga"), "photo, photorealistic, 3d render, realistic skin texture"),
+    (("comic", "cartoon", "animation"), "photo, photorealistic, 3d render"),
+    (("painting", "oil", "watercolor", "gouache", "pastel"), "photo, photograph, 3d render, cgi, flat vector"),
+    (("drawing", "pen & ink", "graphite", "charcoal", "ink"), "photo, 3d render, color photograph, glossy render"),
+    (("3d", "render", "cgi"), "flat illustration, sketch, painting, drawing"),
+    (("pixel",), "smooth gradients, blurry, photo, 3d render, anti-aliasing blur"),
+    (("illustration", "digital art", "concept art"), "photo, photorealistic, 3d render"),
+    (("vector", "graphic design", "poster", "logo"), "photo, photorealistic, painterly texture, noise"),
+]
+FLAW_STYLES = ("glitch", "vhs", "lo-fi", "lomo", "expired", "polaroid", "disposable", "datamosh", "analog", "grain",
+               "toy camera", "found footage", "candid")
+
+
+def style_negative(cat, sub, name, realism=3, explicit=""):
+    """Negative prompt worked out from the style itself. An explicit 'Negative' cell always wins."""
+    if explicit:
+        return explicit
+    key = f"{cat} {sub} {name}".lower()
+    parts = []
+    for hay in (f"{cat} {sub}".lower(), key):       # category first, the name only as a fallback
+        for words, neg in NEG_BY_CATEGORY:
+            if any(w in hay for w in words):
+                parts.append(neg)
+                break
+        if parts:
+            break
+    if not parts:
+        parts.append("photo, photorealistic" if realism <= 2 else ("cartoon, anime, illustration" if realism >= 5 else ""))
+    if "monochrome" in key or "black & white" in key or "black and white" in key:
+        parts.append("color, saturated colors")
+    base = NEG_BASE
+    if any(w in key for w in FLAW_STYLES):           # grain, blur and artefacts ARE the style
+        base = "watermark, signature, text"
+    parts.append(base)
+    return ", ".join(p for p in parts if p)
+
+
+def merge_negative(*parts):
+    seen, out = set(), []
+    for p in parts:
+        for frag in str(p or "").split(","):
+            f = frag.strip()
+            if f and f.lower() not in seen:
+                seen.add(f.lower())
+                out.append(f)
+    return ", ".join(out)
+
+
+NEGATIVE_MODES = ["Off", "Auto"]
 
 
 # ---------------------------------------------------------------- routes
@@ -357,3 +510,15 @@ try:
         return web.json_response({"names": wildcard_names()})
 except Exception:
     pass
+
+
+# ---------------------------------------------------------------- v8: never leak dropdown tokens
+_TOKEN_RE = re.compile(r"\s*(?:[\w&'’ -]+\s\|\s)*🎲\s*Random(?:\s*\(all sources\))?(?:\s*\(\d+\))?[,.]?\s*")
+
+
+def strip_tokens(text):
+    """Remove any unresolved '🎲 Random' / 'Group | 🎲 Random' token left in a prompt (should never happen)."""
+    if not text or "🎲" not in text:
+        return text
+    out = _TOKEN_RE.sub(" ", text)
+    return re.sub(r"\s{2,}", " ", out).replace(" ,", ",").replace(" .", ".").strip()

@@ -8,13 +8,15 @@ Output is written the way Krea 2 reads best: short sentences, one idea each
 import random
 
 try:
-    from .atlas_core import (NONE, BYPASS, RANDOM, RANDOM_ALL, SEP, Options, clean, hier_label, pick, tidy,
+    from .atlas_core import (strip_tokens, NONE, BYPASS, RANDOM, RANDOM_ALL, SEP, Options, clean, hier_label, pick, tidy,
                              sentence, join_prompt, pronoun, load_workbook_dict, library_mtime, register_thumbs,
-                             expand_wildcards, wildcard_signature, seed_input, section)
+                             expand_wildcards, wildcard_signature, seed_input, section, memo_library, PRESET_TYPE,
+                             apply_preset, parse_spec, merge_negative, NEGATIVE_MODES)
 except ImportError:
-    from atlas_core import (NONE, BYPASS, RANDOM, RANDOM_ALL, SEP, Options, clean, hier_label, pick, tidy,
+    from atlas_core import (strip_tokens, NONE, BYPASS, RANDOM, RANDOM_ALL, SEP, Options, clean, hier_label, pick, tidy,
                             sentence, join_prompt, pronoun, load_workbook_dict, library_mtime, register_thumbs,
-                            expand_wildcards, wildcard_signature, seed_input, section)
+                            expand_wildcards, wildcard_signature, seed_input, section, memo_library, PRESET_TYPE,
+                            apply_preset, parse_spec, merge_negative, NEGATIVE_MODES)
 
 LIBRARY = "character_atlas_library.xlsx"
 NODE = "CharacterAtlas"
@@ -26,7 +28,7 @@ ACC_COUNT = 6
 FACE_FIELDS = [("face_shape", "Face Shape"), ("jaw", "Jaw"), ("cheekbones", "Cheekbones"),
                ("eyebrows", "Eyebrows"), ("eye_shape", "Eye Shape"), ("eye_color", "Eye Color"),
                ("eyelashes", "Eyelashes"), ("nose", "Nose"), ("lips", "Lips"),
-               ("complexion", "Complexion"), ("facial_hair", "Facial Hair"),
+               ("complexion", "Complexion"), ("skin_detail", "Skin Detail"), ("facial_hair", "Facial Hair"),
                ("distinctive_1", "Distinctive"), ("distinctive_2", "Distinctive")]
 GENDERS = ["Female", "Male", "Androgynous"]
 INTENSITY = ["Default", "slight", "clear", "intense"]
@@ -35,16 +37,26 @@ YOUNG = ("Child", "Teen")
 HELP = """🧑 Character Atlas decides who is in the image.
 
 • source: a Known Character (franchise › character › variant), a Known Role (actor in a role), a Preset, your own Custom character, or 🎲 Random (all sources). None (bypass) does nothing.
-• Every source can add makeup, expression, hand pose, gaze and pose. Custom also opens identity, face, hair, outfit and accessories.
+• Every source can add makeup, skin detail, expression, hand pose, gaze and pose. Custom also opens identity, face, hair, outfit and accessories.
+• age includes precise ages (Early 20s … 80s). skin_detail adds natural texture, freckles, glass skin… for realistic portraits.
+• outfit_preset fills the empty outfit and accessory slots with a complete look (competition swimmer, boxer, surfer…). Anything you set yourself is kept.
+• hand_pose also holds the anime gestures (peace sign, paw pose, idol pose…). Outfits include swimwear, bikinis and sportswear; Sport and Swim accessories add caps, goggles, medals…
 • Sections fold with ▶ / ▼; the header shows how many settings are in use.
 • Expressions are written as brows / eyes / mouth / head sentences, which Krea 2 follows far better than names. Intensity changes the wording.
 • Teen and child characters never receive Adult-only rows (skipped, listed in info).
 • __wildcards__ in the prompt are resolved here if no earlier node did it.
+• negative (ADVANCED): Auto adds anatomy negatives (extra fingers, deformed hands…) for models that use negative prompts.
+• atlas_preset (optional input): wire it from 🧭 Atlas Preset; unwire it to get your own settings back.
+• Type in an open dropdown to search it.
 • seed: same seed, same character."""
 
 
 # --------------------------------------------------------------------------- library
 def _lib():
+    return memo_library(LIBRARY, _build_lib)
+
+
+def _build_lib():
     data, err = load_workbook_dict(LIBRARY)
     O = {}
     O["known_character"] = Options([(hier_label(r, "Franchise", "Character", "Variant"), r)
@@ -93,6 +105,7 @@ def _lib():
         O[f"accessory_{i}"], O[f"accessory_{i}_color"], O[f"accessory_{i}_material"] = acc, colors, acc_mat
     O["pose"] = Options([(hier_label(r, "Category", "Subcategory", "Pose"), r) for r in data.get("Poses", [])])
     full_body_by_name = {r.get("Name"): r for r in outfits.get("Full Body", [])}
+    O["outfit_preset"] = Options([(hier_label(r, "Category", "Name"), r) for r in data.get("Outfit_Presets", [])])
     return O, err, full_body_by_name
 
 
@@ -150,6 +163,7 @@ class CharacterAtlas:
         req["hand_pose"] = (O["hand_pose"].values, {"tooltip": "Written in its own sentence, after the face."})
         req["gaze"] = v("gaze")
         req["section_outfit"] = section(False)
+        req["outfit_preset"] = (O["outfit_preset"].values, {"tooltip": "A complete look. Fills only the empty outfit / accessory slots."})
         for w, _ in SLOTS:
             for k in (w, f"{w}_color", f"{w}_fabric", f"{w}_pattern", f"{w}_finish"):
                 req[k] = v(k)
@@ -163,14 +177,17 @@ class CharacterAtlas:
         req["prompt_length"] = (["Long", "Short"], {"tooltip": "Long = described sentences (best for Krea 2)."})
         req["recognition"] = (["Name + Description", "Name Only", "Description Only"],)
         req["character_position"] = (["Character, Prompt", "Prompt, Character"],)
+        req["negative"] = (NEGATIVE_MODES, {"default": "Off", "tooltip": "Auto = anatomy negatives on the negative output."})
         req["seed"] = seed_input("Drives every 🎲 Random choice and every __wildcard__. Fixed seed = same character.")
         register_thumbs(NODE, {k: o.ids() for k, o in O.items()})
-        return {"required": req}
+        return {"required": req, "optional": {"atlas_preset": (PRESET_TYPE, {
+            "tooltip": "Optional: wire 🧭 Atlas Preset here. Unwire it to use this node's own settings again."})}}
 
-    RETURN_TYPES = ("STRING", "STRING", "STRING")
-    RETURN_NAMES = ("prompt", "character", "info")
+    RETURN_TYPES = ("STRING", "STRING", "STRING", "STRING")
+    RETURN_NAMES = ("prompt", "character", "info", "negative")
     OUTPUT_TOOLTIPS = ("Full prompt with the character in it.", "Only the character text.",
-                       "Every choice with its ID, the seed and any warning.")
+                       "Every choice with its ID, the seed and any warning.",
+                       "Negative prompt (empty when negative = Off).")
     FUNCTION = "build"
     CATEGORY = "Style Atlas/Prompt"
 
@@ -248,16 +265,29 @@ class CharacterAtlas:
         return f"{art.capitalize()} {intensity} {name}. {text}"
 
     # ------------------------------------------------------------ main
-    def build(self, prompt="", source=BYPASS, seed=0, **k):
+    def build(self, prompt="", source=BYPASS, seed=0, atlas_preset=None, **k):
+        k["source"] = source
+        k, p_info = apply_preset(k, atlas_preset, "character", "source")
+        source = k.pop("source", source)
+        subj_first = ""
+        # v8: a wired 🧭 preset brings its subject (the variation: Man 30s, Elf Ranger…). Put it first when the
+        # incoming prompt does not already contain it, so the chain never loses the subject.
+        if isinstance(atlas_preset, dict) and clean(source) not in (BYPASS, NONE, ""):
+            subj = (atlas_preset.get("subject_long") if clean(k.get("prompt_length", "Long")) == "Long"
+                    else atlas_preset.get("subject_short")) or atlas_preset.get("subject_short") or ""
+            subj = subj.strip()
+            if subj and subj.rstrip(". ").lower()[:40] not in (prompt or "").lower():
+                subj_first = subj if subj[-1] in ".!?" else subj + "."
+                p_info.append("subject from preset placed first")
         prompt, wc_log = expand_wildcards(prompt or "", seed, "character_prompt")
         source = clean(source)
         if source in (BYPASS, NONE, ""):
-            return (prompt, "", "\n".join(["Character Atlas: bypassed"] + wc_log))
+            return (prompt, "", "\n".join(["Character Atlas: bypassed"] + wc_log), "")
         O, err, full_body_by_name = _lib()
         if err:
-            return (prompt, "", f"⚠ {err}")
+            return (prompt, "", f"⚠ {err}", "")
         L = clean(k.get("prompt_length", "Long"))
-        info, warn = [], []
+        info, warn = list(p_info), []
         forced = {}
         if source == RANDOM_ALL:
             rng = random.Random(f"{seed}:source")
@@ -277,7 +307,7 @@ class CharacterAtlas:
         if source in LIST_SOURCES:
             row = res(LIST_SOURCES[source])
             if not row:
-                return (prompt, "", "\n".join(info + ["⚠ nothing selected"] + wc_log))
+                return (prompt, "", "\n".join(info + ["⚠ nothing selected"] + wc_log), "")
             young = row.get("Age_Group") in YOUNG
             gender = row.get("Gender", "")
             text = tidy(pick(row, L)).rstrip(".")
@@ -298,6 +328,9 @@ class CharacterAtlas:
                 R[name] = res(name)
             young = (R.get("age") or {}).get("Name") in YOUNG
             gender = (R.get("gender") or {}).get("Name", "")
+            if not gender and clean(k.get("gender_hint", "")) in ("Female", "Male"):
+                gender = clean(k.get("gender_hint"))       # v8: from the preset variation (filters outfits, pronouns)
+                info.append(f"gender from variation: {gender}")
             keep = lambda r: _adult_ok(r, young) and (not gender or r.get("Gender", "All") in ("All", "Any", "", gender)
                                                       or (r.get("Gender") == "Androgynous"))
             R["archetype"] = res("archetype", lambda r: keep(r) and not (young and r.get("Age_Group") == "Adult"))
@@ -328,6 +361,24 @@ class CharacterAtlas:
             # Krea 2: hair style and hair colour each get their own sentence
             blocks.append(pick(res("hair_style"), L))
             blocks.append(pick(res("hair_color"), L))
+            # outfit preset: fills empty slots only
+            op = res("outfit_preset")
+            # v8: a gendered outfit preset is swapped for its counterpart (Gymnast ↔ Male Gymnast…)
+            if op and gender in ("Female", "Male") and op.get("Gender") in ("Female", "Male") and op.get("Gender") != gender:
+                twin = O["outfit_preset"].id_index().get(str(op.get("Counterpart") or "").upper())
+                twin_row = O["outfit_preset"].map.get(twin) if twin else None
+                if twin_row:
+                    info.append(f"outfit_preset → {twin} (counterpart for {gender})")
+                    op = twin_row
+                else:
+                    warn.append(f"outfit_preset {op.get('Name')} is {op.get('Gender')} only: skipped")
+                    op = None
+            if op and _adult_ok(op, young):
+                for key, val in parse_spec(op.get("Spec", "")).items():
+                    if clean(k.get(key, NONE)) in ("", NONE):
+                        k[key] = val
+            elif op:
+                warn.append("outfit_preset skipped (Adult only)")
             # outfit
             for w, _ in SLOTS:
                 for suf in ("", "_color", "_fabric", "_pattern", "_finish"):
@@ -362,6 +413,12 @@ class CharacterAtlas:
             blocks.append(pick(mk, L))
         elif mk:
             warn.append("makeup skipped (Adult only)")
+        if source != "Custom":                       # Custom already wrote it with the face
+            sd = res("skin_detail", keep)
+            if sd and _adult_ok(sd, young):
+                blocks.append(pick(sd, L))
+            elif sd:
+                warn.append("skin_detail skipped (Adult only)")
         intensity = clean(k.get("expression_intensity", "Default"))
         for e in ("expression_1", "expression_2"):
             r = res(e, keep)
@@ -384,14 +441,22 @@ class CharacterAtlas:
             warn.append("pose skipped (Adult only)")
 
         character = " ".join(sentence(b) for b in blocks if b and b.strip())
+        character = strip_tokens(character)
         character, wc2 = expand_wildcards(character, seed, "character_text")
         user = prompt.strip()
         if clean(k.get("character_position")) == "Prompt, Character":
             final = join_prompt(user, character)
         else:
             final = join_prompt(character, user)
+        if subj_first:
+            final = join_prompt(subj_first, final)
         info += [f"⚠ {w}" for w in warn] + wc_log + wc2
-        return (final, character, "\n".join(info))
+        neg = ""
+        if clean(k.get("negative", "Off")) == "Auto":
+            neg = merge_negative("deformed hands, extra fingers, missing fingers, fused fingers, extra limbs, "
+                                 "distorted face, asymmetric eyes, cross-eyed",
+                                 "nsfw, nudity" if young else "")
+        return (final, character, "\n".join(info), neg)
 
 
 NODE_CLASS_MAPPINGS = {NODE: CharacterAtlas}

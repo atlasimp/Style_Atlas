@@ -1,0 +1,37 @@
+# template: with __accessory__
+round glasses
+cat-eye sunglasses
+aviator sunglasses
+a pearl necklace
+a choker
+a chunky chain necklace
+hoop earrings
+stud earrings
+a wristwatch
+bangles
+a leather belt
+a silk scarf
+a wool scarf
+leather gloves
+lace gloves
+a tote bag
+a backpack
+a crossbody bag
+a clutch
+a camera on a strap
+headphones
+an umbrella
+a fan
+a parasol
+a cane
+a pocket watch
+a monocle
+a bow tie
+a necktie
+a corsage
+a brooch
+a tattoo sleeve
+face paint
+body chains
+a nose ring
+a lip ring

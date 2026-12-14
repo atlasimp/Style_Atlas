@@ -1,0 +1,28 @@
+# template: __architecture__
+a Gothic cathedral
+a Romanesque abbey
+a Renaissance palazzo
+a Baroque palace
+an Art Nouveau facade
+an Art Deco skyscraper
+a Bauhaus house
+a Brutalist building
+a mid-century modern house
+a Japanese temple
+a Chinese pagoda
+a Moorish palace
+an Ottoman mosque
+a Greek temple
+a Roman amphitheater
+a Mayan pyramid
+a Victorian townhouse
+a Tudor cottage
+a Scandinavian cabin
+a glass skyscraper
+a parametric museum
+a lighthouse
+a windmill
+a treehouse
+a castle
+a kasbah
+a ksar

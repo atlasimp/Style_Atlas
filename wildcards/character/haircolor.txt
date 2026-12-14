@@ -1,0 +1,24 @@
+# template: with __haircolor__ hair
+jet black
+dark brown
+chestnut
+light brown
+honey blonde
+golden blonde
+platinum blonde
+ash blonde
+strawberry blonde
+auburn
+copper red
+ginger
+silver
+white
+salt-and-pepper
+pastel pink
+lavender
+teal
+electric blue
+emerald green
+two-tone
+ombre
+rose gold

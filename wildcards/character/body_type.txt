@@ -1,0 +1,11 @@
+# template: with __body_type__
+a slim build
+a petite build
+an athletic build
+a muscular build
+a curvy build
+a plus-size build
+a stocky build
+a tall lanky build
+a broad-shouldered build
+an hourglass figure

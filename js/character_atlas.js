@@ -8,7 +8,7 @@ const SLOTS = ["top_1", "top_2", "bottom_1", "bottom_2", "full_body", "outerwear
 const SLOT_MODS = ["color", "fabric", "pattern", "finish"];
 const ACC = [1, 2, 3, 4, 5, 6];
 const FACE = ["face_shape", "jaw", "cheekbones", "eyebrows", "eye_shape", "eye_color", "eyelashes",
-              "nose", "lips", "complexion", "facial_hair", "distinctive_1", "distinctive_2", "makeup"];
+              "nose", "lips", "complexion", "skin_detail", "facial_hair", "distinctive_1", "distinctive_2", "makeup"];
 
 // custom: true = only for the Custom source
 const SECTIONS = {
@@ -16,17 +16,17 @@ const SECTIONS = {
     section_face: { label: "FACE & MAKEUP", custom: false, members: FACE },
     section_hair: { label: "HAIR", custom: true, members: ["hair_style", "hair_color"] },
     section_expression: { label: "EXPRESSION & HANDS", custom: false, members: ["expression_1", "expression_2", "expression_intensity", "hand_pose", "gaze"] },
-    section_outfit: { label: "OUTFIT", custom: true, members: SLOTS.flatMap((s) => [s, ...SLOT_MODS.map((m) => `${s}_${m}`)]) },
+    section_outfit: { label: "OUTFIT", custom: true, members: ["outfit_preset", ...SLOTS.flatMap((s) => [s, ...SLOT_MODS.map((m) => `${s}_${m}`)])] },
     section_accessories: { label: "ACCESSORIES", custom: true, members: ACC.flatMap((i) => [`accessory_${i}`, `accessory_${i}_color`, `accessory_${i}_material`]) },
     section_pose: { label: "POSE", custom: false, members: ["pose"] },
-    section_advanced: { label: "ADVANCED", custom: false, members: ["prompt_length", "recognition", "character_position"], noCount: true },
+    section_advanced: { label: "ADVANCED", custom: false, members: ["prompt_length", "recognition", "character_position", "negative"], noCount: true },
 };
 const COUNTED = {
     section_identity: SECTIONS.section_identity.members,
     section_face: FACE,
     section_hair: SECTIONS.section_hair.members,
     section_expression: ["expression_1", "expression_2", "hand_pose", "gaze"],
-    section_outfit: SLOTS,
+    section_outfit: ["outfit_preset", ...SLOTS],
     section_accessories: ACC.map((i) => `accessory_${i}`),
     section_pose: ["pose"],
     section_advanced: [],
@@ -34,7 +34,7 @@ const COUNTED = {
 const SOURCE_WIDGET = { "Known Character": "known_character", "Known Role": "known_role", "Preset": "preset" };
 
 function extraRule(node, name, custom, source) {
-    if (!custom && FACE.includes(name) && name !== "makeup") return false;
+    if (!custom && FACE.includes(name) && !["makeup", "skin_detail"].includes(name)) return false;
     for (const s of SLOTS) if (SLOT_MODS.some((m) => name === `${s}_${m}`) && !isSet(node, s)) return false;
     if (/^(top|bottom)_[12]/.test(name) && isSet(node, "full_body")) return false;
     if (/^top_2/.test(name) && !isSet(node, "top_1")) return false;

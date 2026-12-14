@@ -1,0 +1,34 @@
+# template: wearing __dress__
+a little black dress
+a slip dress
+a satin evening gown
+a ball gown
+a wrap dress
+a sundress
+a maxi dress
+a midi dress
+a shirt dress
+a bodycon dress
+a sweater dress
+a tea dress
+a cocktail dress
+a sequin dress
+a flapper dress
+a 1950s swing dress
+a Victorian gown
+a Regency gown
+a medieval gown
+a qipao
+a kimono
+a sari
+a kaftan
+a hanbok
+a dirndl
+a wedding dress
+a prom dress
+a tutu
+a gothic lolita dress
+a sailor dress
+a pinafore dress
+a mermaid gown
+a corset gown

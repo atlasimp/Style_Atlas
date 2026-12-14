@@ -1,0 +1,33 @@
+# template: palette of __palette__
+black, white and cherry red
+navy, cream and mustard
+slate, white and mint
+terracotta, sand and olive
+dusty rose, sage and cream
+emerald, black and gold
+teal, orange and cream
+hot pink, yellow and black
+mustard, rust and teal
+indigo, white and persimmon
+sky blue, white and pink
+cyan, magenta and black
+ochre, rust and dusty blue
+purple, gold and midnight blue
+black, burgundy and gold
+sickly green, black and bone
+pastel rainbow
+earth tones
+monochrome grays
+autumn tones
+winter tones
+faded vintage tones
+neon brights
+candy colors
+sepia
+duotone blue and orange
+black and gold
+ice blue and silver
+blood red and black
+forest greens
+ocean blues
+desert neutrals

@@ -1,0 +1,56 @@
+# template: __ethnicity__
+East Asian
+Japanese
+Korean
+Chinese
+Vietnamese
+Filipino
+Thai
+Indonesian
+South Asian
+Indian
+Pakistani
+Middle Eastern
+Arab
+Persian
+Turkish
+Kurdish
+North African
+Algerian
+Kabyle
+Moroccan
+Tunisian
+Egyptian
+West African
+Nigerian
+Senegalese
+East African
+Ethiopian
+Somali
+Southern African
+Black American
+Caribbean
+Afro-Brazilian
+Latina
+Latino
+Mexican
+Brazilian
+Andean
+Native American
+Pacific Islander
+Maori
+Aboriginal Australian
+Scandinavian
+Irish
+British
+French
+Spanish
+Italian
+Greek
+German
+Slavic
+Eastern European
+Mediterranean
+Central Asian
+Mongolian
+mixed-race

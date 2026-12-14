@@ -1,0 +1,77 @@
+# template: made of __material__
+marble
+granite
+obsidian
+jade
+amber
+coral
+bone
+ivory-like resin
+wood
+driftwood
+bamboo
+cork
+paper
+cardboard
+origami paper
+clay
+terracotta
+porcelain
+ceramic
+glass
+frosted glass
+stained glass
+crystal
+ice
+snow
+sand
+salt
+sugar
+chocolate
+candy
+wax
+soap
+rubber
+plastic
+vinyl
+resin
+acrylic
+chrome
+brass
+copper
+bronze
+rusted iron
+steel
+titanium
+carbon fiber
+gold leaf
+silver filigree
+circuit boards
+wires
+LEGO-like bricks
+yarn
+felt
+leather
+feathers
+fur
+scales
+moss
+flowers
+leaves
+vines
+smoke
+fire
+water
+lava
+clouds
+light
+neon tubes
+holograms
+pixels
+liquid metal
+mercury
+gemstones
+pearls
+shells
+stone
+concrete

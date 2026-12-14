@@ -1,126 +1,229 @@
-<img width="960" height="1280" alt="image" src="https://github.com/user-attachments/assets/f9c0b38d-cba9-4fad-9b63-a4f336472f34" />
-# 🎨 Style Atlas · 🧑 Character Atlas · 🏞️ Setting Atlas
+# 🎨 Style Atlas for ComfyUI — v8.0
 
-*Three ComfyUI nodes that turn an Excel library into well-written prompts, so you can spend your time choosing instead of typing.*
+**Build rich, readable prompts from dropdowns instead of typing them.**
+Style Atlas is a set of five ComfyUI nodes that write your prompt for you, piece by piece:
+
+| Node | What it decides | In one line |
+|---|---|---|
+| 🧑 **Character Atlas** | **Who** is in the image | Known characters, roles, or a fully custom person: face, hair, outfit, accessories, expression, pose |
+| 🏞️ **Setting Atlas** | **Where** it happens | 724 locations, studios, simple backgrounds, famous places, anime settings, plus time of day, weather, lighting |
+| 🎨 **Style Atlas** | **How** it looks | 1,660 styles, 1,025 hyperstyles, 692 artists you can blend, and quality, genre, palette, composition, lighting and mood layers |
+| 🧭 **Atlas Preset** | **A whole look in one click** | 212 ready-made looks (LinkedIn headshot, mirror selfie, tarot card, magazine cover…) with a separate subject menu |
+| 🖼 / 💾 **Thumbnail nodes** | Previews | Generate and save a small picture for every dropdown entry, shown when you hover it |
+
+Everything lives in **four Excel files**. Open them, add a row, save, queue again — no code, no restart.
+
+The prompts are written as natural sentences, tuned for modern models that read language well (**Krea 2, Flux, Qwen-Image, Kroma**). A *Short* version is always there for SDXL / Pony / Illustrious.
 
 ---
 
-## Why this exists
+## Contents
+- [Install](#install)
+- [Quick start (2 minutes)](#quick-start-2-minutes)
+- [🎨 Style Atlas](#-style-atlas)
+- [🧑 Character Atlas](#-character-atlas)
+- [🏞️ Setting Atlas](#️-setting-atlas)
+- [🧭 Atlas Preset](#-atlas-preset)
+- [🃏 Wildcards](#-wildcards)
+- [🖼 Thumbnails](#-thumbnails)
+- [Editing the libraries](#editing-the-libraries)
+- [What's new in v8](#whats-new-in-v8)
+- [Troubleshooting](#troubleshooting)
 
-Writing a good prompt takes three different decisions: **who** is in the picture, **where** they are, and **how** the image is rendered. Mixing all three by hand in one text box means retyping the same descriptions again and again, forgetting the wording that worked last week, and getting styles that quietly add objects, people or backgrounds you never asked for.
+---
 
-Style Atlas gives each of those decisions its own node. Each node reads a spreadsheet you can open, edit and grow in Excel. You get a library of tested descriptions instead of a pile of notes. You pick from a dropdown, the node writes the sentence, and the prompt stays readable.
+## Install
 
-The libraries are written with **Krea 2** in mind, and they work with any model that reads natural language:
+1. Copy the `Style_Atlas` folder into `ComfyUI/custom_nodes/`
+   (the folder must contain `__init__.py` directly), or:
+   ```bash
+   cd ComfyUI/custom_nodes
+   git clone https://github.com/atlasimp/Style_Atlas
+   ```
+2. Install the only dependency, **openpyxl**, in the Python that runs ComfyUI:
+   ```bash
+   python -m pip install openpyxl
+   # portable ComfyUI on Windows:
+   python_embeded\python.exe -m pip install openpyxl
+   ```
+3. Restart ComfyUI and hard-refresh the browser (**Ctrl+F5**).
+4. Right-click the canvas → **Add Node › Style Atlas**.
 
-* **Styles describe how the image is rendered, not what is in it.** No stray subjects, outfits or backgrounds leak in.
-* **Expressions and hair are described, not named.** Krea 2 rarely understands *"scowl"* or *"hime cut"*. It does understand *"brows pulled hard down and together, eyes narrowed, mouth flat with the corners turned down"*.
-* **Short sentences, one idea each.** Hair colour gets its own sentence, and so do the face and the hands. Krea 2 runs at CFG 1 with no negative prompt, so weights like `(tag:1.2)` do nothing. The nodes never write them.
+> Updating from an older version? Replace the whole folder. If you edited the Excel files, keep a copy and move your own rows into the new files.
 
-## The three nodes
+---
 
-```text
-[ your prompt ] → 🧑 Character Atlas → 🏞️ Setting Atlas → 🎨 Style Atlas → CLIP Text Encode
-                     who                  where               how
+## Quick start (2 minutes)
+
+**The one-click way**
+1. Add **🧭 Atlas Preset**.
+2. `mode` → **🧭 Workflow preset**.
+3. Pick a look in `workflow_preset` (for example *Portrait | LinkedIn Dark*), then a subject in `variation` (*Woman 30s*, *Man 40s*…).
+4. Plug the `prompt` output into **CLIP Text Encode**. Done.
+
+**The full-control way**
+
 ```
+🧑 Character Atlas  →  🏞️ Setting Atlas  →  🎨 Style Atlas  →  CLIP Text Encode
+```
+Each node takes a `prompt` in and adds its part. Every node starts on **None (bypass)**, so you only switch on what you need.
 
-All three live under **Add Node › Style Atlas › Prompt**. Every node starts on **None (bypass)**, so the prompt passes through unchanged until you choose something. Each node folds down to a couple of lines, so a full pipeline doesn't take over your workflow.
+**Good to know**
+- The `info` output lists every choice with its ID and the seed. Plug it into a *Show Text* node to see what was picked.
+- Same seed = same result. Change the seed to re-roll every 🎲 Random.
+- Type inside an open dropdown to search it.
+- Click the small **?** in a node's title bar for its help.
 
-Click the small **?** in a node's title bar (or right-click › **❔ Atlas help**) to read a short help.
+---
 
-### 🧑 Character Atlas: who
-<img width="316" height="365" alt="image" src="https://github.com/user-attachments/assets/818586e6-4ec4-4b04-9e33-6e0de4378211" />
+## 🎨 Style Atlas
 
-Pick a **Known Character** (franchise › character › variant, with masked/unmasked and costume variants), a **Known Role** (an actor in a role), a **Preset**, or build your own **Custom** character from identity, face, hair, outfit and accessories. Not sure? **🎲 Random (all sources)** picks the source for you.
-
-Whatever the source, you can add makeup, up to two expressions with an intensity, a **hand pose**, a gaze and a body pose. Each section opens with ▶ / ▼ and shows how many settings are in use, so you can tell at a glance what is active even when it's folded.
-
-Teen and child characters never receive rows marked *Adult only*. They are skipped and reported in `info`.
-
-### 🏞️ Setting Atlas: where
-<img width="341" height="383" alt="image" src="https://github.com/user-attachments/assets/7c0f4833-aaa1-4469-b648-e5771715da26" />
-
-Choose a **Preset**, **Location**, **Simple Background**, **Studio**, **Known Location** or **Anime Setting**, or let 🎲 decide. Optional layers add weather, lighting, condition, décor, palette, a frame and population. Population is the only layer that adds people, on purpose. Output can be natural sentences or Danbooru tags.
-
-### 🎨 Style Atlas: how
-<img width="309" height="597" alt="image" src="https://github.com/user-attachments/assets/0da4fc1a-0411-4efb-b753-e58ab6335dd6" />
-
-The first dropdown is the **mode**:
-
-| mode | what it does |
+**mode**
+| Mode | What it does |
 |---|---|
-| None (bypass) | nothing (wildcards are still resolved) |
-| Style | one rendering style, chosen from the filtered list |
-| ★ Preset | a ready-made combination |
-| Modifiers only | no style, just quality / genre / palette / composition / lighting / mood |
-| 🎲 Random (all sources) | a random style or preset |
+| **Style** | One style from 1,660 (photography, painting, anime, comics, 3D, graphic design…) plus 692 artists |
+| **✦ Hyperstyle** | Very long, richly detailed style descriptions (1,025). Best with Krea 2 / Flux |
+| **🖌 Artist** | Blend 1 to 3 artists: "Artwork blending the styles of A, B and C: …" |
+| **★ Preset** | Ready-made style combos |
+| **Modifiers only** | No base style, just the layers below |
+| **🎲 Random (all sources)** | One roll across styles, hyperstyles and presets |
 
-**Subjects are checkboxes.** Tick *Main* and *Portrait & Character* to mix them while leaving Landscape, Architecture, Automotive and Product out. Era, realism, category and subcategory narrow the list further, with live counts at every step.
+**version**: *Long* (rich sentences) or *Short* (compact), with automatic fallback.
 
-## Wildcards
+**FILTERS** (folded by default, with live counts)
+- **Subjects**: tick Main, Portrait & Character, Landscape, Architecture, Product, Automotive. Several can be ticked together.
+- **era, realism (1–5), category, subcategory**: each list only shows what is left after the previous filter.
+- **drawn_as**: *Auto / Female / Male / Unisex only*. Some character-design styles draw women and men differently. *Auto* reads your prompt (woman, man, girl, boy…) and keeps the matching designs. It only appears when such designs are in the list.
+- If a filter hides the style you picked, your choice is kept (it is not reset to Random).
 
-Drop `.txt` files into the `wildcards/` folder, one entry per line, then write `__name__` anywhere in a prompt:
+**MODIFIERS**: quality, genre, palette and up to three composition layers (shot size, camera angle, lens…). *"Group | 🎲 Random"* rolls inside one group.
 
-```text
-a __adjective__ __character/profession__ wearing __color__
-→ a weathered violinist wearing cobalt blue
-```
+**LIGHTING & MOOD**: 46 lighting setups and 40 moods.
 
-The first Atlas node that receives the text resolves it, using that node's seed, so the result can be reproduced. Sub-folders work (`__character/profession__`), lines can contain other wildcards, and unknown names are left as they are for any other tool further down. A few example files are included; see `wildcards/README.md`.
+**ADVANCED**
+- `style_position`: where the style goes (*Prompt, style* · *Style: … Subject: …* · *Prompt, in the style of …* · custom template with `{prompt} {style} {modifiers} {lighting} {mood}`).
+- `include_style_names`: keep or drop the "Style Name:" prefix.
+- `negative`: *Auto* writes a negative prompt matched to the style (useful for SDXL / Pony; Krea and Flux mostly ignore negatives).
 
-## Your libraries
+**Artists**
+Every artist is described in five parts — technique, line, colour, light, mood — so a blend actually mixes traits instead of just names. The 692 artists cover classical and modern painting, illustration, comics, manga, webtoon, animation, photography, printmaking, street art, game art, 3D, graphic design, and many non-Western masters (Persian and Mughal miniature, Chinese and Japanese ink, African and Algerian modernists…).
 
-Every list comes from the `.xlsx` next to its node:
+---
 
-* `style_atlas_library.xlsx`
-* `character_atlas_library.xlsx`
-* `setting_atlas_library.xlsx`
+## 🧑 Character Atlas
 
-Edit rows, add rows, or set **Enabled = No** to hide one, then refresh the browser. Each workbook has a **Settings** sheet with its rules and a **Changelog** sheet listing every change.
+**source**: *Known Character* (827) · *Known Role* (95) · *Preset* (25) · *Custom* · *🎲 Random (all sources)*.
 
-Every selectable row has a unique 4-digit **ID** (`ST0599`, `KC0021`, `HP0003`…). The ID shows up in `info`, and it is also the thumbnail filename.
+With **Custom** you build a person section by section (each section folds away and shows how many fields are set):
+- **IDENTITY**: archetype, gender, age, ethnicity, character type, height, body shape
+- **FACE & MAKEUP**: face shape, eyes, nose, lips, skin detail, facial hair, makeup…
+- **HAIR**: style and colour
+- **EXPRESSION & HANDS**: two blendable expressions with intensity, hand pose, gaze
+- **OUTFIT**: an outfit preset, or slot by slot (tops, bottoms, full body, outerwear, footwear), each with colour, fabric, pattern and finish
+- **ACCESSORIES**: up to six, each with colour and material
+- **POSE**: 257 poses
 
-## Thumbnails
+Slots appear progressively (top 2 only after top 1, and so on), so the node stays small. Adult-only items are skipped automatically for young characters.
 
-Save a small image as `thumbnails/<ID>.jpg` (or `.png` / `.webp`) and it appears when you hover that entry in a dropdown. Entries without an image show their ID, so you know what to name the file. `thumbnails/convert.ps1` batch-converts a folder to medium-quality JPG.
+---
 
-## Installation
+## 🏞️ Setting Atlas
 
-```bash
-cd ComfyUI/custom_nodes
-git clone https://github.com/atlasimp/Style_Atlas.git
-pip install openpyxl          # portable build: python_embeded\python.exe -m pip install openpyxl
-```
+**source**: *Preset* · *Location* (724) · *Simple Background* (144, including patterns and gradients) · *Studio* (34) · *Known Location* (90) · *Anime Setting* (47).
 
-Restart ComfyUI, then hard-refresh the browser (**Ctrl+F5**).
+**LAYERS**: time of day, weather, lighting, condition, decor, palette, population, background blur, frame.
+**ADVANCED**: short/long, natural sentences or tags, where the setting goes in the prompt.
 
-```text
-Style_Atlas/
-├── __init__.py
-├── atlas_core.py                  shared: xlsx loading, dropdowns, random, wildcards, thumbnails
-├── style_atlas.py      + style_atlas_library.xlsx
-├── character_atlas.py  + character_atlas_library.xlsx
-├── setting_atlas.py    + setting_atlas_library.xlsx
-├── wildcards/                     your __wildcard__ .txt files
-├── thumbnails/                    <ID>.jpg previews
-└── js/
-    ├── atlas_common.js            ❔ help, show / hide helpers
-    ├── style_atlas.js             mode switch, subject checkboxes, linked filters
-    ├── character_atlas.js         source switch, collapsible sections
-    ├── setting_atlas.js           source switch, collapsible layers
-    └── atlas_thumbnails.js        hover previews
-```
+---
 
-> **Upgrading from v2:** the order of the inputs changed (mode first, seed last), so nodes saved in older workflows may load with shifted values. Re-add the Atlas nodes in those workflows.
+## 🧭 Atlas Preset
 
-## Outputs
+One node that sets Character + Setting + Style together.
 
-Each node returns:
+- **workflow_preset**: the *look* (lighting, setting, style, pose, framing). 212 looks in groups: Portrait, Influencer & Instagram, Fashion & Beauty, Pinup & Glamour, Anime & Manga, Fantasy, Sci-Fi & Cyberpunk, Sport, Trends, Product & Food, **Cards & Tarot**, **Magazine Covers**…
+- **variation**: the *subject* (Woman 20s, Man 40s, Elf Ranger, The Tower, Queen of Hearts…). The list only shows variations that fit the chosen look. *Default* = the look's own subject, *🎲 Random* = any of them.
+- **prompt**: leave empty to use the variation, or type your own subject.
 
-* `prompt`: the full text
-* the part it added on its own (`character`, `setting` or `style_text`)
-* `info`: every choice with its ID, the seed, the wildcard picks and any warning
+**Two ways to use it — pick one:**
+1. **Alone**: plug its `prompt` output into your encoder. The other nodes are not needed.
+2. **Wired**: connect `atlas_preset` to the optional `atlas_preset` input of Character / Setting / Style Atlas and chain them as usual. The subject is placed first automatically. Unwire to get each node's own settings back.
 
-## Credits
+`override`: *Preset wins* replaces the node's settings, *Only fill empty settings* keeps what you chose.
+The **⇢ Apply to linked nodes** button copies the look into the visible dropdowns of the wired nodes, so you can tweak it by hand.
 
-The Krea 2 wording rules for expressions and hair come from community testing published on Civitai: *Facial Expression Vocabulary* and *Hairstyle Vocabulary* by **Azimondious**, and the *Character, Clothing & Outfit Taglist* by **Hellfreeze**. Thank you for doing the slow, careful work.
+**Outputs**: `prompt` · `negative` · `atlas_preset` · `info` · **`label`** (new in v8: e.g. *"Sport | Boxer · Man 30s"*, always resolved — handy for file names or PNG metadata).
+
+**🧪 Test prompt / Test sweep**: a library of 168 model-testing prompts (hands, text rendering, counting, anatomy, reflections…) with difficulty and expected result. *Test sweep* walks through them one per run: set `sweep_index` to *increment* and queue as many as you want.
+
+---
+
+## 🃏 Wildcards
+
+Write `__name__` in any prompt box and it becomes a random line of `wildcards/name.txt`.
+There are 40 files plus 26 character files (`__character/outfit__`, `__character/hairstyle__`…). Each file is written to fit one sentence slot — `inspired by __scifi__`, `lighting is __lighting__`, `wearing __top__` — see `wildcards/README.md`. Add your own `.txt` files; the seed decides which line is picked.
+
+---
+
+## 🖼 Thumbnails
+
+Hover a dropdown entry to see a small preview, if an image exists in `thumbnails/`, named after the ID (`HS0042.jpg`) or the entry's name (`Hair Flip.jpg`).
+
+To make them:
+1. **🖼 Atlas Thumbnail Iterator** walks through a library sheet and builds one neutral prompt per entry.
+2. **💾 Atlas Save Thumbnail** saves each image with the right name, size and format (JPEG/PNG).
+3. `thumbnails/convert.ps1` (Windows + ImageMagick) re-compresses existing images:
+   `powershell -ExecutionPolicy Bypass -File .\convert.ps1 -Size 256 -Quality 90`
+
+---
+
+## Editing the libraries
+
+| File | Main sheets |
+|---|---|
+| `style_atlas_library.xlsx` | Styles (styles + artists + modifiers), Hyperstyles, Presets, Lighting, Moods, Style_Positions |
+| `character_atlas_library.xlsx` | Known_Characters, Known_Roles, Presets, Archetypes, Outfits, Outfit_Presets, Poses, Expressions, Accessories… |
+| `setting_atlas_library.xlsx` | Presets, Locations, Simple_Backgrounds, Studios, Known_Locations, Anime_Specific, layers… |
+| `atlas_presets_library.xlsx` | Workflow_Presets (looks), Variations (subjects), Test_Prompts |
+
+Rules:
+- One row = one entry. Keep **IDs unique**. Set **Enabled = No** to hide a row without deleting it.
+- Save, then queue again: prompts update immediately. New rows show up in the dropdowns after a browser refresh.
+- In Atlas Preset, the three *Spec* cells use `widget=value; widget=value` with the exact dropdown text or the ID (`pose=PS0012`).
+- If ComfyUI cannot read a file, close it in Excel first.
+
+---
+
+## What's new in v8
+
+**🧭 Atlas Preset**
+- **Gender follows the variation.** A *Man 20s* on a Gymnast or Tennis look no longer comes out as a woman: the Variations sheet has a *Gender* column, and gendered outfit presets swap to their counterpart (Gymnast ↔ Male Gymnast, Figure Skater, Tennis, Lifeguard, Beach Volleyball, Swimmer).
+- **Faces are visible in sport looks**: head up, goggles pushed up, breathing to the side, plus "face clearly visible" where needed. Default variations now alternate women and men.
+- **New group Cards & Tarot** (6 looks): Tarot de Marseille, Gothic Tarot, Tarot Minor Arcana, Classic Playing Card, Art Deco Playing Card, Fantasy Collectible Card. New variation sets: *Playing Cards* and *Tarot Minor*. (The 22 Major Arcana arrived in v7.)
+- **New group Magazine Covers** (6 looks) with real title typography: Fashion, Lifestyle, Retro 70s, Sports, Anime, Pulp Sci-Fi. Change the title text in the look's *Subject* cells.
+- **Wired mode keeps the subject**: Character Atlas places the variation subject first.
+- **New `label` output** and a "final prompt" line in `info`. A safety net removes any unresolved *🎲 Random* token from every output.
+
+**🎨 Style Atlas** (+23 styles)
+- 15 trend styles spotted on Krea 2 / Tensor.Art / Civitai: Sketchy Lofi Anime, Foggy Day Soft Photograph, Soft Brush Illustration, Glow Halo Fantasy Light, Dreamy Blossom Soft Glow, Velvet Tobacco Film Grade, Mirror Fit Check Photo, Teacup Miniature World, Character Concept Sheet, Frosted Crystal and Gold, Metallic Origami Emblem, Manhwa Couture Ballgown Portrait, Moonlit Shoujo Cel, Japanese Pencil Sketch Anime, Cozy Healing Illustration.
+- 3 playing-card styles and 5 magazine-cover styles.
+
+**🧑 Character Atlas**
+- New men's sportswear (gymnastics singlet and pants, figure skating outfit, tennis shorts, lifeguard tank top) and 5 male outfit presets.
+
+**Since v6 (recap of v7)**: artists rewritten in five parts and +101 new artists; Artists sheet merged into Styles; drawn_as on styles; near-duplicate styles cleaned; Split Lighting and Hyper Dynamic wording fixed for Krea/Kroma; 9 named gacha styles (Genshin Impact, Honkai Star Rail, Blue Archive…); 20 hyper-detailed hyperstyles; 22 real Major Arcana tarot cards. Full details in `CHANGELOG.md`.
+
+---
+
+## Troubleshooting
+
+| Symptom | Cause / fix |
+|---|---|
+| Nodes missing | Python problem. Look for `[Style Atlas] … failed to load` in the console. Usually openpyxl is not installed in ComfyUI's Python. |
+| Dropdowns not filtered, no counts, sections don't fold | JavaScript problem. Hard-refresh (Ctrl+F5), check F12 › Console. The nodes still work without it. |
+| "Permission denied" / library not read | The .xlsx is open in Excel. Close it and queue again. |
+| New rows missing from the dropdowns | Refresh the browser (the lists are read when the page loads). |
+| Look applied twice | You plugged Atlas Preset's `prompt` **and** wired `atlas_preset` into the nodes. Use one or the other. |
+
+---
+
+*Libraries and prompts are editable and meant to be shared. Issues and suggestions welcome.*

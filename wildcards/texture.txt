@@ -1,0 +1,39 @@
+# template: with __texture__ texture
+film grain
+paper
+canvas
+brushstroke
+impasto
+halftone
+screentone
+watercolor bleed
+chalk
+charcoal smudge
+crosshatch
+stipple
+scratched
+dusty
+cracked
+rusty
+mossy
+frosted
+glittery
+glossy
+matte
+velvety
+fuzzy
+crinkled
+wrinkled
+woven
+knitted
+embossed
+engraved
+carved
+pixelated
+glitchy
+VHS
+risograph
+wood grain
+stone
+metal
+fabric

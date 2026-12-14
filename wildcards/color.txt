@@ -1,11 +1,56 @@
-# __color__
+# template: in __color__ tones
 crimson
-emerald green
-cobalt blue
-mustard yellow
-lavender
+scarlet
+burgundy
+wine
+coral
+salmon
+peach
+apricot
+tangerine
+amber
+mustard
+lemon
+butter
+olive
+sage
+mint
+emerald
+forest green
 teal
-burnt orange
+turquoise
+aqua
+sky blue
+cobalt
+navy
+indigo
+periwinkle
+lavender
+lilac
+violet
+plum
+magenta
+fuchsia
+hot pink
+blush
+rose
+dusty pink
+beige
+sand
+camel
+caramel
+chocolate
+espresso
+charcoal
+slate
+silver
+pearl
 ivory
-charcoal grey
-blush pink
+cream
+black
+white
+gold
+bronze
+copper
+rust
+terracotta

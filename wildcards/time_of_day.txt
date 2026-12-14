@@ -1,0 +1,13 @@
+# template: at __time_of_day__
+dawn
+sunrise
+early morning
+midday
+afternoon
+golden hour
+sunset
+blue hour
+dusk
+night
+midnight
+the witching hour

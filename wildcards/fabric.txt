@@ -1,0 +1,73 @@
+# template: made of __fabric__
+silk
+satin
+velvet
+crushed velvet
+chiffon
+organza
+tulle
+lace
+linen
+cotton
+denim
+corduroy
+tweed
+wool
+cashmere
+mohair
+fleece
+felt
+leather
+patent leather
+suede
+faux fur
+sheepskin
+latex
+PVC
+vinyl
+neoprene
+spandex
+lycra
+nylon
+ripstop
+Gore-Tex
+mesh
+fishnet
+sequins
+beaded fabric
+brocade
+jacquard
+damask
+taffeta
+crepe
+georgette
+jersey
+terry cloth
+canvas
+burlap
+raffia
+chainmail
+metallic lamé
+holographic fabric
+iridescent film
+knitted yarn
+crochet
+tie-dye cotton
+batik
+silk kimono fabric
+tartan wool
+houndstooth tweed
+quilted nylon
+padded down
+rubberized cotton
+waxed cotton
+paper
+plastic sheeting
+glass beads
+feathers
+scales
+bark
+moss
+ice
+liquid metal
+stardust

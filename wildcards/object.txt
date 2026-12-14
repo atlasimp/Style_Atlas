@@ -1,0 +1,40 @@
+# template: holding __object__
+a vintage camera
+a pocket watch
+a teacup
+a coffee cup
+a wine glass
+a candle
+a lantern
+a book
+a journal
+a fountain pen
+a bouquet
+a single rose
+a paper fan
+an umbrella
+a guitar
+a violin
+a microphone
+a skateboard
+a bicycle
+a suitcase
+a map
+a compass
+a telescope
+an hourglass
+a key
+a crown
+a mirror
+a seashell
+a crystal
+a feather
+an origami crane
+a teddy bear
+a smartphone
+a vinyl record
+a basket of fruit
+a loaf of bread
+a cat
+a puppy
+a bird

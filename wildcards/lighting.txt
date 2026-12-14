@@ -1,0 +1,61 @@
+# template: lighting is __lighting__
+soft and diffused
+harsh and directional
+warm and low
+cool and clinical
+flickering like a dying neon tube
+dappled through leaves
+golden and nostalgic
+silvery and moonlit
+bright and shadowless
+dim and intimate
+moody and low-key
+airy and high-key
+theatrical with a single spotlight
+cinematic with a warm key and cool fill
+split between warm and cool
+coming from below like a campfire
+coming from above like a skylight
+rim-lit from behind
+backlit with a glowing halo
+filtered through stained glass
+filtered through venetian blinds
+filtered through fog
+refracted through water
+bouncing off wet pavement
+candle-like and wavering
+like a camera flash at night
+like a ring flash
+like a paparazzi burst
+like a sunset through a window
+like overcast midday
+like blue hour
+like an operating room
+like a nightclub
+like a cathedral
+like a forest clearing
+like an aquarium
+like a firework
+like a lightning strike
+like a lighthouse beam
+like a projector in a dark room
+like a computer screen at night
+like a fridge opened at midnight
+like a solar eclipse
+like northern lights
+soft as a beauty dish
+hard as noon sun
+glowing from within
+reflected from below by water
+ultraviolet and eerie
+monochrome red
+monochrome blue
+teal and orange
+magenta and cyan
+chiaroscuro
+Rembrandt-like
+butterfly-shaped
+clamshell soft
+volumetric with god rays
+hazy and atmospheric
+crisp and graphic

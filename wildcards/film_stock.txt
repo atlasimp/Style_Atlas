@@ -1,0 +1,21 @@
+# template: on __film_stock__
+Kodak Portra 400
+Kodak Portra 800
+Kodak Gold 200
+Kodak Ektar 100
+Kodachrome 64
+Kodak Tri-X 400
+Ilford HP5
+Ilford Delta 3200
+Fujifilm Pro 400H
+Fujifilm Velvia 50
+Fujifilm Superia 400
+Cinestill 800T
+Cinestill 50D
+Polaroid 600
+Instax Mini
+Lomography 800
+Kodak Aerochrome
+expired film
+redscale film
+cross-processed slide film

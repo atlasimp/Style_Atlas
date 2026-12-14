@@ -1,0 +1,29 @@
+# template: __vehicle__
+a vintage convertible
+a classic muscle car
+a sports car
+a supercar
+a rally car
+a Japanese tuner car
+a pickup truck
+a camper van
+a motorcycle
+a café racer
+a scooter
+a bicycle
+a steam locomotive
+a bullet train
+a tram
+a sailing ship
+a yacht
+a fishing boat
+a submarine
+a hot air balloon
+a biplane
+a jet fighter
+an airliner
+a helicopter
+a spaceship
+a mech
+a hovercraft
+a zeppelin

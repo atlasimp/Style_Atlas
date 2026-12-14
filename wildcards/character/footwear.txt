@@ -1,0 +1,33 @@
+# template: wearing __footwear__
+white sneakers
+high-top sneakers
+chunky sneakers
+platform sneakers
+running shoes
+combat boots
+Chelsea boots
+cowboy boots
+knee-high boots
+thigh-high boots
+rain boots
+hiking boots
+loafers
+oxford shoes
+brogues
+ballet flats
+Mary Janes
+platform shoes
+stiletto heels
+kitten heels
+strappy sandals
+gladiator sandals
+flip-flops
+slides
+espadrilles
+clogs
+geta sandals
+ankle boots
+moon boots
+ice skates
+roller skates
+barefoot

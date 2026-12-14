@@ -1,0 +1,41 @@
+# template: wearing __top__
+a white t-shirt
+a vintage band t-shirt
+a tank top
+a ribbed tank top
+a crop top
+a tube top
+a halter top
+a bandeau top
+an off-shoulder top
+a corset top
+a bustier
+a lace bodysuit
+a blouse
+a silk blouse
+a peasant blouse
+a ruffled blouse
+a button-up shirt
+an oversized shirt
+a flannel shirt
+a Hawaiian shirt
+a polo shirt
+a turtleneck
+a mock-neck top
+a hoodie
+a cropped hoodie
+a sweatshirt
+a varsity sweater
+a cable-knit sweater
+a cardigan
+a sweater vest
+a mesh top
+a sheer top
+a sports bra
+a rash guard
+a jersey
+a camisole
+a kimono top
+a cheongsam top
+a sailor top
+a choli

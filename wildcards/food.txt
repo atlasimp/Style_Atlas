@@ -1,0 +1,38 @@
+# template: __food__
+ramen
+sushi
+dim sum
+pizza
+a burger
+tacos
+a croissant
+a baguette
+sourdough bread
+pancakes
+waffles
+macarons
+cupcakes
+a layer cake
+cheesecake
+an ice cream cone
+chocolate truffles
+a fruit tart
+pasta
+paella
+couscous
+a tagine
+curry
+pho
+bibimbap
+dumplings
+a bento box
+a charcuterie board
+a smoothie bowl
+a latte
+matcha
+a cocktail
+lemonade
+mint tea
+baklava
+makrout
+a cheese platter

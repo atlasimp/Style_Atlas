@@ -1,3 +1,38 @@
-# Nested example: a line can hold other wildcards
-a __adjective__ __character/profession__
-a __adjective__ __profession__ dressed in __color__
+# template: __subject__
+a young woman
+a young man
+an old woman
+an old man
+a couple
+a group of friends
+a dancer
+a musician
+a chef
+an astronaut
+a knight
+a samurai
+a witch
+a wizard
+an elf
+a robot
+a cat
+a dog
+a fox
+an owl
+a dragon
+a lighthouse
+a castle
+a cabin
+a vintage car
+a sports car
+a motorcycle
+a sailing ship
+a steam train
+a teapot
+a perfume bottle
+a bowl of ramen
+a bouquet
+a mountain lake
+a city skyline
+a forest path
+an oasis

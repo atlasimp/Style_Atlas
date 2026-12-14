@@ -6,7 +6,7 @@
 import { app } from "../../scripts/app.js";
 
 export const NONE = "None", BYPASS = "None (bypass)", RANDOM = "🎲 Random", RANDOM_ALL = "🎲 Random (all sources)";
-export const ATLAS_CLASSES = ["StyleAtlasNode", "CharacterAtlas", "SettingAtlas"];
+export const ATLAS_CLASSES = ["StyleAtlasNode", "CharacterAtlas", "SettingAtlas", "AtlasPreset", "AtlasThumbnailIterator", "AtlasSaveThumbnail"];
 export const strip = (v) => String(v ?? "").replace(/\s*\(\d+\)\s*$/, "").trim();
 export const W = (node, name) => node.widgets?.find((w) => w.name === name);
 export const V = (node, name) => strip(W(node, name)?.value);

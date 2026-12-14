@@ -1,0 +1,17 @@
+# template: with __lens__
+a 14mm ultra-wide lens
+a 24mm wide lens
+a 35mm lens
+a 50mm lens
+an 85mm portrait lens
+a 135mm lens
+a 200mm telephoto lens
+a 600mm super-telephoto lens
+a macro lens
+a fisheye lens
+a tilt-shift lens
+an anamorphic lens
+a vintage soft-focus lens
+a Petzval lens
+a Lensbaby
+a pinhole

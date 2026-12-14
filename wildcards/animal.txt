@@ -1,0 +1,51 @@
+# template: __animal__
+a cat
+a kitten
+a dog
+a puppy
+a golden retriever
+a corgi
+a husky
+a fox
+a red panda
+a wolf
+a bear
+a panda
+a tiger
+a lion
+a snow leopard
+a cheetah
+an elephant
+a giraffe
+a zebra
+a horse
+a deer
+a rabbit
+a hedgehog
+a squirrel
+an owl
+an eagle
+a parrot
+a peacock
+a swan
+a flamingo
+a penguin
+a dolphin
+a whale
+an octopus
+a sea turtle
+a jellyfish
+a koi fish
+a butterfly
+a bee
+a frog
+a chameleon
+a snake
+a crocodile
+a raccoon
+an otter
+a capybara
+an axolotl
+a sloth
+a lemur
+a moth

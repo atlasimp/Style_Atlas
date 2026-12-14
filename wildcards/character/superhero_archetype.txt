@@ -1,0 +1,15 @@
+# template: __superhero_archetype__
+a caped vigilante
+an armored tech hero
+a speedster
+a super-strong brawler
+a sorcerer hero
+a ninja hero
+a cosmic guardian
+a fire-powered hero
+an ice-powered hero
+a telepath
+a shape-shifter
+an archer hero
+a masked detective
+an alien hero

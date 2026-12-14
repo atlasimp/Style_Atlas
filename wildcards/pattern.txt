@@ -1,0 +1,39 @@
+# template: with a __pattern__ pattern
+polka dot
+pinstripe
+Breton stripe
+gingham
+plaid
+tartan
+houndstooth
+argyle
+checkerboard
+chevron
+herringbone
+paisley
+floral
+toile
+damask
+leopard
+zebra
+snakeskin
+camouflage
+tie-dye
+batik
+ikat
+seigaiha
+asanoha
+art deco
+Memphis
+halftone
+op-art
+terrazzo
+marble
+honeycomb
+fish scale
+lattice
+starburst
+swirl
+ripple
+cracked glaze
+circuit

@@ -1,0 +1,21 @@
+# template: feeling __emotion__
+joy
+calm
+longing
+nostalgia
+loneliness
+hope
+pride
+grief
+tenderness
+curiosity
+wonder
+fear
+anger
+serenity
+melancholy
+excitement
+relief
+determination
+love
+awe

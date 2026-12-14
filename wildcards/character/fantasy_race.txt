@@ -1,0 +1,25 @@
+# template: __fantasy_race__
+a human
+an elf
+a dark elf
+a wood elf
+a dwarf
+a halfling
+a gnome
+an orc
+a half-orc
+a goblin
+a tiefling
+a dragonborn
+a fairy
+a nymph
+a dryad
+a vampire
+a werewolf
+an angel
+a demon
+a catfolk
+a foxfolk
+a merfolk
+a giant
+an android

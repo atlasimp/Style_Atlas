@@ -1,0 +1,29 @@
+# template: with __hairstyle__
+long straight hair
+long wavy hair
+long curly hair
+a bob
+a pixie cut
+a buzz cut
+an undercut
+a messy bun
+a high ponytail
+twin tails
+a braid
+box braids
+cornrows
+locs
+a natural afro
+space buns
+curtain bangs
+blunt bangs
+a wolf cut
+a mullet
+slicked-back hair
+a pompadour
+a man bun
+finger waves
+victory rolls
+a beehive
+beach waves
+a shaved head

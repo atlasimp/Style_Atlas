@@ -1,0 +1,46 @@
+# template: wearing __outfit__
+a tailored suit
+a tuxedo
+business casual
+streetwear
+athleisure
+a tracksuit
+a school uniform
+a sailor uniform
+a nurse uniform
+a chef uniform
+a pilot uniform
+a military uniform
+a firefighter uniform
+a space suit
+a flight suit
+a hazmat suit
+a wetsuit
+a ski suit
+a judo gi
+a fencing uniform
+a cowboy outfit
+a pirate outfit
+a samurai outfit
+a knight's armor
+a gladiator outfit
+a viking outfit
+a steampunk outfit
+a cyberpunk outfit
+a gothic outfit
+a punk outfit
+a grunge outfit
+a hippie outfit
+a disco outfit
+a 1920s outfit
+a 1950s outfit
+a 1980s outfit
+a Y2K outfit
+a dark academia outfit
+a cottagecore outfit
+an old money outfit
+a clean girl outfit
+a coquette outfit
+a ballet outfit
+a magical girl outfit
+an idol stage outfit

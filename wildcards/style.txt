@@ -1,0 +1,104 @@
+# template: style inspired by __style__
+Art Nouveau
+Art Deco
+Bauhaus
+Baroque
+Rococo
+Renaissance
+Gothic illumination
+Byzantine icons
+ukiyo-e
+shin-hanga
+sumi-e
+Chinese gongbi
+Persian miniatures
+Mughal miniatures
+Aboriginal dot painting
+Mexican muralism
+Russian constructivism
+Italian futurism
+Dada collage
+Surrealism
+Cubism
+Fauvism
+Expressionism
+Impressionism
+Pointillism
+Pre-Raphaelite painting
+Symbolism
+Pop Art
+Op Art
+Minimalism
+Brutalism
+Memphis design
+Swiss graphic design
+Soviet propaganda posters
+WPA posters
+1950s pin-up
+1960s psychedelia
+1970s airbrush
+1980s synthwave
+1990s rave flyers
+Y2K aesthetics
+vaporwave
+Frutiger Aero
+cottagecore
+dark academia
+goblincore
+kawaii
+lo-fi anime
+90s cel anime
+Ghibli watercolor
+seinen manga
+shoujo manga
+webtoons
+Franco-Belgian comics
+Silver Age comics
+underground comix
+noir comics
+pulp covers
+Golden Age illustration
+Victorian engraving
+botanical plates
+scientific illustration
+blueprints
+patent drawings
+stained glass
+mosaic
+tapestry
+embroidery
+origami
+paper cut
+claymation
+stop motion
+pixel art
+low-poly 3D
+voxel art
+PS1 graphics
+cel-shaded games
+tarot cards
+trading cards
+tattoo flash
+graffiti
+street stencils
+risograph prints
+linocut
+woodcut
+etching
+letterpress
+screen printing
+watercolor
+gouache
+oil painting
+charcoal
+ink wash
+pastel
+marker rendering
+concept art
+matte painting
+film noir
+Technicolor cinema
+Wes Anderson films
+cyberpunk films
+Studio Ghibli films
+Pixar films

@@ -1,0 +1,29 @@
+# template: with __expression__
+a gentle smile
+a warm smile
+a broad grin
+a laugh
+a soft smirk
+a knowing smile
+a serene look
+a thoughtful look
+a melancholic look
+a surprised look
+a curious look
+a determined look
+a confident look
+a stern look
+a dreamy look
+a shy look
+a teasing look
+a mischievous grin
+a cold stare
+an angry glare
+teary eyes
+a tired look
+a bored look
+a hopeful look
+a proud look
+a nervous look
+an amazed look
+a neutral expression

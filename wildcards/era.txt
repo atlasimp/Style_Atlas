@@ -1,0 +1,25 @@
+# template: from __era__
+ancient Egypt
+ancient Greece
+ancient Rome
+the Viking age
+the Middle Ages
+the Renaissance
+the Baroque era
+the Edo period
+the Victorian era
+the Belle Epoque
+the Roaring Twenties
+the 1930s
+the 1940s
+the 1950s
+the 1960s
+the 1970s
+the 1980s
+the 1990s
+the 2000s
+today
+the near future
+the far future
+a post-apocalyptic future
+an alternate history

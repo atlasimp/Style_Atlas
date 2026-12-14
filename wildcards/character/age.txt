@@ -1,0 +1,13 @@
+# template: __age__
+a young adult
+in their early twenties
+in their mid twenties
+in their late twenties
+in their early thirties
+in their late thirties
+in their early forties
+in their late forties
+in their fifties
+in their sixties
+in their seventies
+in their eighties

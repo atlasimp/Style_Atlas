@@ -1,0 +1,61 @@
+# template: set in __location__
+a cozy café
+a night market
+a quiet library
+a sunny kitchen
+a loft
+a hotel room
+a rooftop terrace
+a rainy street
+a Tokyo alley
+a Paris boulevard
+a New York avenue
+a subway platform
+a train station
+an airport
+a beach
+a lagoon
+a lavender field
+a wheat field
+a pine forest
+a bamboo forest
+a misty mountain
+a snowy village
+a desert road
+a canyon
+a waterfall
+a lake shore
+a garden
+a greenhouse
+a museum
+an art studio
+a recording studio
+a gym
+a swimming pool
+a stadium
+a concert stage
+a nightclub
+a cathedral
+a castle
+a medieval village
+a spaceship
+a cyberpunk city
+a coral reef
+a fantasy forest
+an abandoned factory
+a laundromat
+a diner
+an arcade
+a bowling alley
+a karaoke room
+a hospital corridor
+a school classroom
+a temple
+a mosque courtyard
+a souk
+a casbah
+an oasis
+a lighthouse
+a ship deck
+a submarine
+a jungle

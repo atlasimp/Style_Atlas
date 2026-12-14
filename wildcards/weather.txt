@@ -1,0 +1,22 @@
+# template: weather is __weather__
+clear and sunny
+lightly raining
+pouring rain
+drizzling
+foggy
+misty
+lightly snowing
+a heavy snowfall
+a blizzard
+stormy
+thundering
+overcast
+windy
+after the rain
+hazy with heat
+full of falling leaves
+full of falling petals
+frosty
+humid and tropical
+dusty
+smoky

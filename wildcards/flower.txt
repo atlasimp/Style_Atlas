@@ -1,0 +1,31 @@
+# template: __flower__
+roses
+peonies
+tulips
+lilies
+orchids
+lotus flowers
+cherry blossoms
+magnolias
+camellias
+sunflowers
+daisies
+lavender
+poppies
+irises
+hydrangeas
+lilacs
+wisteria
+jasmine
+gardenias
+dahlias
+chrysanthemums
+anemones
+ranunculus
+carnations
+marigolds
+bluebells
+calla lilies
+hibiscus
+birds of paradise
+cacti in bloom

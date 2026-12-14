@@ -1,0 +1,11 @@
+# template: with __eyecolor__ eyes
+brown
+dark brown
+hazel
+amber
+green
+gray
+blue
+ice blue
+violet
+heterochromatic

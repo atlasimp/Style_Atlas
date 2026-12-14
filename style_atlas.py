@@ -1,5 +1,5 @@
 """
-🎨 Style Atlas - decides HOW the image looks: a rendering style (or a ★ preset) plus optional
+🎨 Style Atlas - decides HOW the image looks: a rendering style, a ✦ hyperstyle, 🖌 artists (or a ★ preset) plus optional
 modifiers (quality, genre, palette, composition x3), lighting and mood, from style_atlas_library.xlsx.
 
 The node works on its own (Python only). js/style_atlas.js adds the linked filters, live counts and
@@ -9,20 +9,24 @@ import re
 import random
 
 try:
-    from .atlas_core import (NONE, BYPASS, RANDOM, RANDOM_ALL, SEP, Options, clean, hier_label, pick,
+    from .atlas_core import (strip_tokens, NONE, BYPASS, RANDOM, RANDOM_ALL, SEP, Options, clean, hier_label, pick,
                              load_workbook_dict, library_mtime, register_thumbs, expand_wildcards,
-                             wildcard_signature, seed_input, section)
+                             wildcard_signature, seed_input, section, memo_library, PRESET_TYPE, apply_preset, parse_spec,
+                             style_negative, merge_negative, NEGATIVE_MODES)
 except ImportError:  # standalone tests
-    from atlas_core import (NONE, BYPASS, RANDOM, RANDOM_ALL, SEP, Options, clean, hier_label, pick,
+    from atlas_core import (strip_tokens, NONE, BYPASS, RANDOM, RANDOM_ALL, SEP, Options, clean, hier_label, pick,
                             load_workbook_dict, library_mtime, register_thumbs, expand_wildcards,
-                            wildcard_signature, seed_input, section)
+                            wildcard_signature, seed_input, section, memo_library, PRESET_TYPE, apply_preset, parse_spec,
+                            style_negative, merge_negative, NEGATIVE_MODES)
 
 LIBRARY = "style_atlas_library.xlsx"
 NODE = "StyleAtlasNode"
 ALL = "All"
 STAR = "★ "
-MODE_STYLE, MODE_PRESET, MODE_MODS = "Style", "★ Preset", "Modifiers only"
-MODES = [BYPASS, MODE_STYLE, MODE_PRESET, MODE_MODS, RANDOM_ALL]
+MODE_STYLE, MODE_HYPER, MODE_PRESET, MODE_MODS = "Style", "✦ Hyperstyle", "★ Preset", "Modifiers only"
+MODE_ARTIST = "🖌 Artist"
+MODES = [BYPASS, MODE_STYLE, MODE_HYPER, MODE_ARTIST, MODE_PRESET, MODE_MODS, RANDOM_ALL]
+ARTIST_SLOTS = 3
 MODIFIER_CATEGORIES = ["Quality", "Genre", "Palette", "Composition"]
 COMPOSITION_SLOTS = 3
 VERSIONS = ["Short (fallback Long)", "Long (fallback Short)", "Short only", "Long only"]
@@ -45,17 +49,26 @@ DEFAULT_POSITIONS = {
 
 HELP = """🎨 Style Atlas decides how the image looks.
 
-• mode: None (bypass) does nothing, Style picks a style, ★ Preset picks a ready-made combo, Modifiers only keeps just the quality / genre / palette / composition / lighting / mood layers, 🎲 Random (all sources) rolls a style or a preset.
-• version: Short is lighter, Long is richer. Long suits Krea 2 well.
-• FILTERS: tick one or more subjects (Main, Portrait & Character…), then narrow by era, realism, category. The counts show what is left.
+• mode: None (bypass) does nothing, Style picks a style, ✦ Hyperstyle picks a very long, richly detailed style (Hyperstyles sheet), 🖌 Artist blends 1 to 3 artists, ★ Preset picks a ready-made combo, Modifiers only keeps just the quality / genre / palette / composition / lighting / mood layers, 🎲 Random (all sources) rolls a style, a hyperstyle or a preset.
+• version: Short is lighter, Long is richer. Long suits Krea 2 well. Hyperstyles always use their own long text.
+• Hyperstyles never describe the subject, except Category = Character Design (tick "Portrait & Character").
+• FILTERS: tick one or more subjects (Main, Portrait & Character…), then narrow by era, realism, category. The counts show what is left. drawn_as (Auto / Female / Male) works on Portrait & Character styles and on character design hyperstyles.
+• 🖌 Artist: artists are also in Style mode (Subcategory = Artist); Artist mode blends up to three of them.
 • MODIFIERS / LOOK: optional layers on top of the style. "Group | 🎲 Random" rolls inside a group.
 • ADVANCED: where the style goes in the prompt and whether style names are kept.
 • Wildcards: __adjective__ in the prompt becomes a random line of wildcards/adjective.txt.
+• negative (ADVANCED): Auto writes a negative prompt that suits the chosen style (useful for SDXL / Pony / Illustrious; Krea and Flux mostly ignore it). A 'Negative' cell in the library always wins.
+• atlas_preset (optional input): wire it from 🧭 Atlas Preset to apply a ready-made look; unwire it to get your own settings back.
+• Type in an open dropdown to search it.
 • seed: same seed, same result. info shows every choice with its ID."""
 
 
 # --------------------------------------------------------------------------- library
 def library():
+    return memo_library(LIBRARY, _build_library)
+
+
+def _build_library():
     data, err = load_workbook_dict(LIBRARY)
     styles, mods = [], {c: [] for c in MODIFIER_CATEGORIES}
     for r in data.get("Styles", []):
@@ -68,13 +81,32 @@ def library():
         except ValueError:
             real = 3
         d = dict(id=r.get("ID", ""), name=name, cat=r.get("Category", ""), sub=r.get("Subcategory", ""),
-                 era=r.get("Era") or "Any", real=real, short=short, long=long_,
-                 subject=r.get("Subject") or "Main", layer=r.get("Layer") or "Base Style")
+                 era=r.get("Era") or "Any", real=real, short=short, long=long_, neg=r.get("Negative", ""),
+                 subject=r.get("Subject") or "Main", layer=r.get("Layer") or "Base Style",
+                 drawn=(r.get("Drawn_As") or "Unisex").strip().title())
         if d["layer"] == "Modifier":
             if d["cat"] in mods:
                 mods[d["cat"]].append(d)
         else:
             styles.append(d)
+    hyper = []
+    for r in data.get("Hyperstyles", []):
+        name, text = r.get("Style Name"), r.get("Hyper_Prompt", "")
+        if not name or not text:
+            continue
+        try:
+            real = int(float(r.get("Realism (1-5)") or 3))
+        except ValueError:
+            real = 3
+        hyper.append(dict(id=r.get("ID", ""), name=name, cat=r.get("Category", ""), sub=r.get("Subcategory", ""),
+                          era=r.get("Era") or "Any", real=real, short=text, long=text, neg=r.get("Negative", ""),
+                          subject=r.get("Subject") or "Main", layer="Hyperstyle",
+                          drawn=(r.get("Drawn_As") or "Unisex").strip().title()))
+    # v7: artists live only in Styles (Subcategory = Artist); they show in Style mode and in 🖌 Artist mode (blend)
+    artists = [dict(ID=r.get("ID", ""), Name=r.get("Style Name", ""), Category=r.get("Category", ""),
+                    Era=r.get("Era", ""), Subject=r.get("Subject", ""),
+                    Short_Prompt=r.get("Short Version", "").rstrip(". "), Long_Prompt=r.get("Long Version", ""))
+               for r in data.get("Styles", []) if r.get("Subcategory") == "Artist" and r.get("Style Name")]
     presets = [dict(id=r.get("ID", ""), name=r.get("Name", ""), short=r.get("Short_Prompt", ""),
                     long=r.get("Long_Prompt", "")) for r in data.get("Presets", []) if r.get("Name")]
     positions = {}
@@ -82,13 +114,26 @@ def library():
         p, t = r.get("Position"), r.get("Template", "")
         if p:
             positions[p] = None if p.lower().startswith("custom") else t.replace("\\n", "\n")
-    subjects = sorted({r["subject"] for r in styles}, key=lambda x: (x != "Main", x))
-    return dict(error=err, styles=styles, mods=mods, presets=presets, subjects=subjects,
+    subjects = sorted({r["subject"] for r in styles + hyper}, key=lambda x: (x != "Main", x))
+    return dict(error=err, styles=styles, hyper=hyper, mods=mods, presets=presets, subjects=subjects, artists=artists,
                 lighting=data.get("Lighting", []), moods=data.get("Moods", []),
                 positions=positions or DEFAULT_POSITIONS)
 
 
 def build_options(lib):
+    key = id(lib)
+    hit = _OPTS.get("v")
+    if hit and hit[0] == key:
+        return hit[1]
+    value = _build_options(lib)
+    _OPTS["v"] = (key, value)
+    return value
+
+
+_OPTS = {}
+
+
+def _build_options(lib):
     """Modifier dropdowns: 'Subcategory | Name' (grouped random), plus Lighting and Mood."""
     opts = {}
     for c in MODIFIER_CATEGORIES:
@@ -98,7 +143,18 @@ def build_options(lib):
     for key, rows in (("Lighting", lib["lighting"]), ("Mood", lib["moods"])):
         entries = [(hier_label(r, "Umbrella", "Variant"), r) for r in rows]
         opts[key] = Options(entries)
+    opts["Artist"] = Options([(hier_label(r, "Category", "Name"), r) for r in lib["artists"]])
     return opts
+
+
+def artist_keys():
+    return [f"artist_{i}" for i in range(1, ARTIST_SLOTS + 1)]
+
+
+def by_name_or_id(rows, value):
+    v = clean(value)
+    hit = next((r for r in rows if r["name"] == v), None)
+    return hit or next((r for r in rows if r["id"] and r["id"].upper() == v.upper()), None)
 
 
 def mod_key(cat):
@@ -116,11 +172,43 @@ def public_data():
         "subjects": lib["subjects"],
         "presets": [STAR + p["name"] for p in lib["presets"]],
         "rows": [dict(n=r["name"], c=r["cat"], s=r["sub"], j=r["subject"], e=r["era"], r=r["real"],
-                      hs=1 if r["short"] else 0, hl=1 if r["long"] else 0) for r in lib["styles"]],
+                      g=r.get("drawn", "Unisex"), hs=1 if r["short"] else 0, hl=1 if r["long"] else 0) for r in lib["styles"]],
+        "hyper": [dict(n=r["name"], c=r["cat"], s=r["sub"], j=r["subject"], e=r["era"], r=r["real"],
+                       g=r.get("drawn", "Unisex"), hs=1, hl=1)
+                  for r in lib["hyper"]],
     }
 
 
 # --------------------------------------------------------------------------- helpers
+DRAWN = ["Auto", "All", "Female", "Male", "Unisex only"]
+_FEM = re.compile(r"\b(woman|women|girl|girls|lady|she|her|female|heroine|queen|princess|goddess|mother|wife|sorceress)\b", re.I)
+_MAL = re.compile(r"\b(man|men|boy|boys|gentleman|he|his|him|male|hero|king|prince|god|father|husband|sorcerer)\b", re.I)
+
+
+def drawn_want(value, prompt=""):
+    """'Female' / 'Male' / 'Unisex' / '' (no filter). Auto reads the gender words in the prompt."""
+    v = clean(value)
+    if v in ("", "All"):
+        return ""
+    if v == "Unisex only":
+        return "Unisex"
+    if v in ("Female", "Male"):
+        return v
+    f, m = len(_FEM.findall(prompt or "")), len(_MAL.findall(prompt or ""))
+    return "Female" if f > m else ("Male" if m > f else "")
+
+_ART_INTRO = re.compile(r"^(?:artwork in the style of|artwork in the manner of|an image shaped by the hand of|"
+                        r"created in the recognizable approach of|art by|in the style of(?: the)?)\s+.+?"
+                        r"(?:,\s*(?:with|known for)\s+|:\s+|,\s+)", re.I)
+
+
+def artist_traits(row, length):
+    """v7: an artist's own text without its opening phrase ('Name: art by Name, ...'), for blending."""
+    t = strip_name(pick(row, length)).strip()
+    t = _ART_INTRO.sub("", t, count=1).strip()
+    return t.rstrip(". ")
+
+
 def version_ok(r, version):
     if version == "Short only":
         return bool(r["short"])
@@ -166,19 +254,25 @@ class StyleAtlasNode:
     def INPUT_TYPES(cls):
         lib = library()
         base = lib["styles"]
+        both = base + lib["hyper"]
         opts = build_options(lib)
-        cats = [ALL] + list(dict.fromkeys(r["cat"] for r in base))
-        subs = [ALL] + sorted({r["sub"] for r in base if r["sub"]})
-        eras = [ALL] + sorted({r["era"] for r in base if r["era"]})
+        cats = [ALL] + list(dict.fromkeys(r["cat"] for r in both))
+        subs = [ALL] + sorted({r["sub"] for r in both if r["sub"]})
+        eras = [ALL] + sorted({r["era"] for r in both if r["era"]})
         presets = [RANDOM] + [STAR + p["name"] for p in lib["presets"]]
         styles = [RANDOM] + sorted(r["name"] for r in base)
+        hypers = [RANDOM] + sorted(r["name"] for r in lib["hyper"])
         req = {
             "prompt": ("STRING", {"multiline": True, "default": "",
                                   "tooltip": "Your prompt. __name__ is replaced by a random line of wildcards/name.txt"}),
             "mode": (MODES, {"default": BYPASS,
                              "tooltip": "None (bypass) = prompt passes through unchanged (wildcards are still resolved)."}),
             "style": (styles, {"tooltip": "Filtered by the FILTERS section. 🎲 Random = random style from the filtered list."}),
+            "hyperstyle": (hypers, {"tooltip": "✦ very long, richly detailed styles (Hyperstyles sheet), filtered by the FILTERS section."}),
             "preset": (presets, {"tooltip": "★ ready-made style combos from the Presets sheet."}),
+            "artist_1": (opts["Artist"].values, {"tooltip": "🖌 Artist mode: up to three artists are blended."}),
+            "artist_2": (opts["Artist"].values,),
+            "artist_3": (opts["Artist"].values,),
             "version": (VERSIONS, {"default": VERSIONS[1]}),
             "section_filters": section(False),
         }
@@ -191,6 +285,8 @@ class StyleAtlasNode:
             "realism_mode": (REALISM_MODE,),
             "category": (cats,),
             "subcategory": (subs,),
+            "drawn_as": (DRAWN, {"tooltip": "Portrait & Character styles and character design hyperstyles: Auto follows the gender found in the prompt (woman / man…), "
+                                            "Female or Male keep that gender + Unisex designs. Hidden when no gendered design is in the list."}),
             "section_modifiers": section(False),
         })
         for c in MODIFIER_CATEGORIES:
@@ -209,10 +305,13 @@ class StyleAtlasNode:
         req["custom_template"] = ("STRING", {
             "multiline": False, "default": "{prompt}, {style}",
             "tooltip": "Used when style_position = Custom template. Placeholders: {prompt} {style} {modifiers} {lighting} {mood}"})
+        req["negative"] = (NEGATIVE_MODES, {"default": "Off",
+                                            "tooltip": "Auto = a negative prompt matched to the chosen style (negative output)."})
         req["seed"] = seed_input()
 
         # thumbnails: widget -> {label: ID}
         tm = {"style": {r["name"]: r["id"] for r in base if r["id"]},
+              "hyperstyle": {r["name"]: r["id"] for r in lib["hyper"] if r["id"]},
               "preset": {STAR + p["name"]: p["id"] for p in lib["presets"] if p["id"]}}
         for c in MODIFIER_CATEGORIES:
             keys = comp_keys() if c == "Composition" else [mod_key(c)]
@@ -220,13 +319,17 @@ class StyleAtlasNode:
                 tm[k] = opts[c].ids()
         tm["lighting"] = opts["Lighting"].ids()
         tm["mood"] = opts["Mood"].ids()
+        for k in artist_keys():
+            tm[k] = opts["Artist"].ids()
         register_thumbs(NODE, tm)
-        return {"required": req}
+        return {"required": req, "optional": {"atlas_preset": (PRESET_TYPE, {
+            "tooltip": "Optional: wire 🧭 Atlas Preset here. Unwire it to use this node's own settings again."})}}
 
-    RETURN_TYPES = ("STRING", "STRING", "STRING")
-    RETURN_NAMES = ("prompt", "style_text", "info")
+    RETURN_TYPES = ("STRING", "STRING", "STRING", "STRING")
+    RETURN_NAMES = ("prompt", "style_text", "info", "negative")
     OUTPUT_TOOLTIPS = ("Full prompt with the style placed in it.", "Only the style text this node added.",
-                       "Every choice with its ID, the seed and any warning.")
+                       "Every choice with its ID, the seed and any warning.",
+                       "Negative prompt for this style (empty when negative = Off).")
     FUNCTION = "build"
     CATEGORY = "Style Atlas/Prompt"
 
@@ -239,41 +342,83 @@ class StyleAtlasNode:
     def IS_CHANGED(cls, **kwargs):
         return f"{library_mtime(LIBRARY)}:{wildcard_signature()}"
 
-    def build(self, prompt="", mode=BYPASS, seed=0, version=VERSIONS[1], style=RANDOM, preset=RANDOM,
-              era=ALL, realism=ALL, realism_mode="Exact", category=ALL, subcategory=ALL,
-              style_position="Prompt, style", include_style_names=True, custom_template="{prompt}, {style}", **kw):
+    def build(self, prompt="", mode=BYPASS, seed=0, version=VERSIONS[1], style=RANDOM, preset=RANDOM, hyperstyle=RANDOM,
+              era=ALL, realism=ALL, realism_mode="Exact", category=ALL, subcategory=ALL, drawn_as="Auto",
+              style_position="Prompt, style", include_style_names=True, custom_template="{prompt}, {style}",
+              atlas_preset=None, negative="Off", **kw):
+        # ---- 🧭 preset (optional input): its values replace / fill the widgets
+        local = dict(kw, mode=mode, style=style, preset=preset, hyperstyle=hyperstyle, version=version, era=era,
+                     realism=realism, realism_mode=realism_mode, category=category, subcategory=subcategory,
+                     style_position=style_position)
+        local, p_info = apply_preset(local, atlas_preset, "style", "mode")
+        if p_info:
+            subj = local.pop("subjects", None)
+            if subj is not None:
+                wanted = [x.strip() for x in str(subj).split(",") if x.strip()]
+                for key in [k_ for k_ in local if k_.startswith(SUBJECT_PREFIX)]:
+                    local[key] = False
+                for w in wanted:
+                    local[SUBJECT_PREFIX + w] = True
+        mode, style, preset, hyperstyle = local.pop("mode"), local.pop("style"), local.pop("preset"), local.pop("hyperstyle")
+        version, era, realism = local.pop("version"), local.pop("era"), local.pop("realism")
+        realism_mode, category, subcategory = local.pop("realism_mode"), local.pop("category"), local.pop("subcategory")
+        style_position = local.pop("style_position")
+        kw = local
         prompt, wc_log = expand_wildcards(prompt or "", seed, "style_prompt")
         mode = clean(mode)
         if mode in (BYPASS, NONE, ""):
-            return (prompt, "", "\n".join(["Style Atlas: bypassed"] + wc_log))
+            return (prompt, "", "\n".join(["Style Atlas: bypassed"] + wc_log), "")
         lib = library()
-        if lib["error"] and not lib["styles"]:
-            return (prompt, "", f"⚠ {lib['error']}")
+        if lib["error"] and not (lib["styles"] or lib["hyper"]):
+            return (prompt, "", f"⚠ {lib['error']}", "")
         version = clean(version)
         realism, era = clean(realism), clean(era)
         category, subcategory = clean(category), clean(subcategory)
-        style, preset = clean(style), clean(preset)
+        style, preset, hyperstyle = clean(style), clean(preset), clean(hyperstyle)
         rng = random.Random(seed)
-        info, parts = [], []
+        info, parts = list(p_info), []
+        neg_parts = []
         L = "Long" if version.startswith("Long") else "Short"
         subjects = ticked_subjects(lib, kw)
+        want = drawn_want(drawn_as, prompt)
+        if want:
+            info.append(f"drawn as: {want}" + (" (auto from prompt)" if clean(drawn_as).startswith("Auto") else ""))
 
-        pool = [r for r in lib["styles"]
-                if r["subject"] in subjects
-                and realism_ok(r, realism, realism_mode)
-                and (era == ALL or r["era"] == era)
-                and (category == ALL or r["cat"] == category)
-                and (subcategory == ALL or r["sub"] == subcategory)
-                and version_ok(r, version)]
+        def filtered(rows, check_version=True, ref=None):
+            # v6: a filter value that does not exist for these rows (left over from another mode) is ignored.
+            # v7: in Random (all sources) the check uses styles + hyperstyles together (ref), so a category that
+            # only exists in one sheet filters that sheet and empties the other instead of being ignored.
+            ref = ref or rows
+            cats = {r["cat"] for r in ref}
+            subs_ = {r["sub"] for r in ref}
+            eras_ = {r["era"] for r in ref}
+            gendered = any(r.get("drawn") in ("Female", "Male") for r in rows)
+            cat = category if category in cats else ALL
+            sub = subcategory if subcategory in subs_ else ALL
+            er = era if era in eras_ else ALL
+            return [r for r in rows
+                    if r["subject"] in subjects
+                    and realism_ok(r, realism, realism_mode)
+                    and (er == ALL or r["era"] == er)
+                    and (cat == ALL or r["cat"] == cat)
+                    and (sub == ALL or r["sub"] == sub)
+                    and (not want or not gendered or r.get("drawn", "Unisex") in (want, "Unisex"))
+                    and (not check_version or version_ok(r, version))]
 
-        # ---- 🎲 Random (all sources): one draw over the filtered styles + every preset
+        both = lib["styles"] + lib["hyper"] if clean(mode) == RANDOM_ALL else None
+        pool = filtered(lib["styles"], ref=both)
+        hpool = filtered(lib["hyper"], check_version=False, ref=both)
+
+        # ---- 🎲 Random (all sources): one draw over the filtered styles + hyperstyles + every preset
         if mode == RANDOM_ALL:
-            n_styles = len(pool)
-            k = rng.randrange(n_styles + len(lib["presets"])) if (n_styles + len(lib["presets"])) else -1
-            if 0 <= k < n_styles:
+            n_s, n_h, n_p = len(pool), len(hpool), len(lib["presets"])
+            k = rng.randrange(n_s + n_h + n_p) if (n_s + n_h + n_p) else -1
+            if 0 <= k < n_s:
                 mode, style = MODE_STYLE, pool[k]["name"]
-            elif k >= n_styles:
-                mode, preset = MODE_PRESET, STAR + lib["presets"][k - n_styles]["name"]
+            elif n_s <= k < n_s + n_h:
+                mode, hyperstyle = MODE_HYPER, hpool[k - n_s]["name"]
+            elif k >= n_s + n_h:
+                mode, preset = MODE_PRESET, STAR + lib["presets"][k - n_s - n_h]["name"]
             info.append(f"random source → {mode}")
 
         # ---- base style / preset
@@ -281,23 +426,62 @@ class StyleAtlasNode:
             presets = lib["presets"]
             p = (rng.choice(presets) if presets else None) if preset == RANDOM else \
                 next((p for p in presets if STAR + p["name"] == preset), None)
+            if not p and preset != RANDOM:
+                p = next((x for x in presets if x["id"] and x["id"].upper() == clean(preset).upper()), None)
             if p:
                 parts.append(finish(pick({"Short_Prompt": p["short"], "Long_Prompt": p["long"]}, L)))
                 info.append(f"Preset: {p['name']} [{p['id']}]")
+                neg_parts.append(style_negative("", "", p["name"] + " " + p["short"], 3))
             else:
                 info.append("⚠ Preset: nothing selected")
         elif mode == MODE_STYLE:
             if style == RANDOM:
                 chosen = rng.choice(pool) if pool else None
             else:
-                chosen = next((r for r in lib["styles"] if r["name"] == style), None)
+                chosen = by_name_or_id(lib["styles"], style)
             if chosen:
+                neg_parts.append(style_negative(chosen["cat"], chosen["sub"], chosen["name"], chosen["real"], chosen.get("neg", "")))
                 t = pick_text(chosen, version)
                 parts.append(finish(t if include_style_names else strip_name(t)))
                 info.append(f"Style: {chosen['name']} [{chosen['id']}] ({chosen['cat']} / {chosen['sub']}, "
                             f"pool {len(pool)} in {', '.join(subjects)})")
             else:
                 info.append("⚠ Style: none matched the current filters")
+        elif mode == MODE_HYPER:
+            if hyperstyle == RANDOM:
+                chosen = rng.choice(hpool) if hpool else None
+            else:
+                chosen = by_name_or_id(lib["hyper"], hyperstyle)
+            if chosen:
+                neg_parts.append(style_negative(chosen["cat"], chosen["sub"], chosen["name"], chosen["real"], chosen.get("neg", "")))
+                t = chosen["long"]
+                parts.append(finish(t if include_style_names else strip_name(t)))
+                info.append(f"Hyperstyle: {chosen['name']} [{chosen['id']}] ({chosen['cat']} / {chosen['sub']}, "
+                            f"pool {len(hpool)} in {', '.join(subjects)})")
+            else:
+                info.append("⚠ Hyperstyle: none matched the current filters (tick Portrait & Character for Character Design)")
+        elif mode == MODE_ARTIST:
+            a_opts = build_options(lib)["Artist"]
+            picked = []
+            for k in artist_keys():
+                label, row = a_opts.resolve(kw.get(k, NONE), seed, k)
+                if row:
+                    picked.append(row)
+                    info.append(f"Artist: {label} [{row.get('ID', '')}]")
+            if not picked:
+                label, row = a_opts.resolve(RANDOM, seed, "artist_auto")
+                if row:
+                    picked.append(row)
+                    info.append(f"Artist (random): {label} [{row.get('ID', '')}]")
+            if len(picked) == 1:
+                parts.append(finish(pick(picked[0], L)))
+            elif picked:
+                names = [r["Name"] for r in picked]
+                lead = ", ".join(names[:-1]) + " and " + names[-1]
+                traits = "; ".join(artist_traits(r, L) for r in picked)
+                parts.append(finish(f"Artwork blending the styles of {lead}: {traits}"))
+            for r in picked:
+                neg_parts.append(style_negative(r.get("Category", ""), "", r.get("Name", ""), 3))
 
         # ---- modifiers
         opts = build_options(lib)
@@ -344,7 +528,10 @@ class StyleAtlasNode:
         out = "\n".join(re.sub(r"[ \t]+", " ", line).replace(" ,", ",").replace("..", ".").strip()
                         for line in out.split("\n")).strip()
         info.insert(0, f"seed {seed} · {version} · {mode}")
-        return (out, style_text, "\n".join(info + wc_log))
+        neg = merge_negative(*neg_parts) if clean(negative) == "Auto" else ""
+        if neg:
+            info.append(f"negative: {neg}")
+        return (strip_tokens(out), strip_tokens(style_text), "\n".join(info + wc_log), neg)
 
 
 # --------------------------------------------------------------------------- API for the JS

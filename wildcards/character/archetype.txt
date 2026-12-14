@@ -1,0 +1,40 @@
+# template: __archetype__
+a knight
+a samurai
+a ninja
+a pirate
+a cowboy
+a drifter
+a detective
+a spy
+a scientist
+a witch
+a wizard
+a necromancer
+a paladin
+a ranger
+a bard
+a monk
+a priestess
+a queen
+a king
+a princess
+a prince
+a vampire
+a cyborg
+an android
+a netrunner
+a space marine
+a mecha pilot
+an astronaut
+an idol
+a magical girl
+a gothic lolita
+a pin-up model
+a film noir femme fatale
+a 1920s flapper
+a punk
+a goth
+a skater
+a biker
+a hacker

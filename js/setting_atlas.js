@@ -7,9 +7,9 @@ const SOURCE_WIDGET = {
     "Preset": "preset", "Location": "location", "Simple Background": "simple_background",
     "Studio": "studio", "Known Location": "known_location", "Anime Setting": "anime_setting",
 };
-const LAYERS = ["weather", "lighting", "condition", "decor", "palette", "population", "frame"];
+const LAYERS = ["time_of_day", "weather", "lighting", "condition", "decor", "palette", "population", "background_blur", "frame"];
 const SIMPLE_ONLY = ["lighting", "palette", "frame"];
-const ADV = ["prompt_length", "prompt_format", "setting_position"];
+const ADV = ["prompt_length", "prompt_format", "setting_position", "negative"];
 
 function refresh(node) {
     const source = V(node, "source");

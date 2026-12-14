@@ -1,0 +1,9 @@
+# template: __shot_size__
+an extreme close-up
+a close-up
+a head-and-shoulders shot
+a medium shot
+a cowboy shot
+a full-body shot
+a wide shot
+an extreme wide shot

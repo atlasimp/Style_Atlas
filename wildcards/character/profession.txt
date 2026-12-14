@@ -1,11 +1,63 @@
-# __character/profession__ or simply __profession__
-astronaut
-baker
-librarian
-mechanic
-violinist
-florist
-firefighter
-archaeologist
-barista
-detective
+# template: __profession__
+a chef
+a baker
+a barista
+a florist
+a doctor
+a nurse
+a scientist
+an astronaut
+a pilot
+a firefighter
+a soldier
+a sailor
+a fisherman
+a farmer
+a beekeeper
+a carpenter
+a blacksmith
+a mechanic
+an engineer
+an architect
+a teacher
+a librarian
+a student
+a journalist
+a photographer
+a painter
+a sculptor
+a tattoo artist
+a musician
+a violinist
+a DJ
+a dancer
+a ballerina
+an actor
+a singer
+a fashion designer
+a model
+a tailor
+a hairdresser
+a makeup artist
+a lawyer
+a judge
+a programmer
+a streamer
+an influencer
+an athlete
+a boxer
+a surfer
+a skateboarder
+a mountaineer
+an explorer
+an archaeologist
+a detective
+a spy
+a monk
+a gardener
+a potter
+a watchmaker
+a veterinarian
+a lifeguard
+a flight attendant
+a bartender
